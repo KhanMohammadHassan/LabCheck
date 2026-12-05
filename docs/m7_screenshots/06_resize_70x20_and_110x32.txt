@@ -1,0 +1,57 @@
+# Terminal Resize Handling Captures
+
+--- Undersized Guard (70x20) ---
+LabCheck - Terminal Too Small
+
+Current size: 70x20. Minimum required: 80x24.
+
+Resize terminal window or press 'q' to quit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- Expanded View (110x32) ---
+ LabCheck - Official Practical Challenges (21 loaded)                                   [FE1VSEC1 // 21 LABS]
+ +- PROGRESS -----------------------------------------+- QUEST TARGET --------------------------------------+
+ | SOLVED [|...:....:....:.....]  1/21                | MARKS  10.0/210 | EXP04-Q02 Q4.2 [*]                |
+ +----------------------------------------------------+-----------------------------------------------------+
+ === Experiment 01 === --------------------------------------------------------------------------------------
+   [ ] EXP01-Q01 Q1.1  Student Details Display                                     |  0.00/10 | NOT_ATTEMPTED
+   [ ] EXP01-Q02 Q1.2  Jogging Track Tile Cost                                     |  0.00/10 | NOT_ATTEMPTED
+ === Experiment 02 === --------------------------------------------------------------------------------------
+   [ ] EXP02-Q01 Q2.1  Candidate Eligibility                                       |  0.00/10 | NOT_ATTEMPTED
+   [ ] EXP02-Q02 Q2.2  Formula Table                                               |  0.00/10 | NOT_ATTEMPTED
+   [ ] EXP02-Q03 Q2.3  21 Matchstick Game                                          |  0.00/10 | NOT_ATTEMPTED
+   [ ] EXP02-Q04 Q2.4  Star Pattern                                                |  0.00/10 | NOT_ATTEMPTED
+ === Experiment 03 === --------------------------------------------------------------------------------------
+   [ ] EXP03-Q01 Q3.1  Range of Numbers                                            |  0.00/10 | NOT_ATTEMPTED
+   [ ] EXP03-Q02 Q3.2  Student Class Using Switch                                  |  0.00/10 | NOT_ATTEMPTED
+   [ ] EXP03-Q03 Q3.3  Grace Marks Using Switch                                    |  0.00/10 | NOT_ATTEMPTED
+ === Experiment 04 === --------------------------------------------------------------------------------------
+   [ ] EXP04-Q01 Q4.1  Simplify and Add Fractions                                  |  0.00/10 | NOT_ATTEMPTED
+ > [*] EXP04-Q02 Q4.2  Prime Number Check                                          | 10.00/10 | FAILED
+ === Experiment 05 === --------------------------------------------------------------------------------------
+   [ ] EXP05-Q01 Q5.1  Iterative and Recursive Digit Sum                           |  0.00/10 | NOT_ATTEMPTED
+   [ ] EXP05-Q02 Q5.2  Fibonacci Series                                            |  0.00/10 | NOT_ATTEMPTED
+   [ ] EXP05-Q03 Q5.3  Recursive Power                                             |  0.00/10 | NOT_ATTEMPTED
+ === Experiment 06 === --------------------------------------------------------------------------------------
+   [ ] EXP06-Q01 Q6    Swap Call by Value and Reference                            |  0.00/10 | NOT_ATTEMPTED
+ === Experiment 07 === --------------------------------------------------------------------------------------
+   [ ] EXP07-Q01 Q7    Matrix Operations                                           |  0.00/10 | NOT_ATTEMPTED
+ === Experiment 08 === --------------------------------------------------------------------------------------
+   [ ] EXP08-Q01 Q8    Uppercase Registration Details                              |  0.00/10 | NOT_ATTEMPTED
+ === Experiment 09 === --------------------------------------------------------------------------------------
+   [ ] EXP09-Q01 Q9    Sentence Analysis                                           |  0.00/10 | NOT_ATTEMPTED
+ [Up/Down] Select  [PgUp/PgDn] Page  [Enter] Open  [q] Quit  ([*] = solved)

@@ -1,0 +1,22 @@
+# Generated build outputs and compiled artifacts
+/build/
+*.o
+*.d
+*.so
+*.a
+*.core
+core
+
+# Runtime user data, student submissions, and local attempt history
+/user_data/*
+!/user_data/.gitkeep
+
+# Logs, archive bundles, editor swap files, OS metadata, and local env files
+*.log
+*.zip
+.DS_Store
+*.swp
+*.swo
+*~
+.env
+.env.*

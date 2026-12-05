@@ -1,0 +1,59 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 10 (LO4):
+
+Solve exam cell's problem by rearranging students details as per their
+merit score. Kindly display the name, roll number, CET marks and fees
+of a student in descending order of CET marks using structure.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP10-Q01 and
+supplied practical code C_Programming_Experiments.pdf page 10)
+Write a C program using struct Student to read integer N (1 <= N <= 20)
+followed by N student records (single-token name, roll number, CET
+marks, fees), sort them in descending order of CET marks, and print the
+header line followed by the sorted student records.
+
+Concepts practised
+------------------
+- Structure declaration (struct Student) and array of structures
+- Bounded single-token string input ("%49s")
+- Exchange/selection sorting of structures by numeric member field
+
+Input format
+------------
+First line: integer N (number of students).
+Next N lines, each with 4 whitespace-separated fields:
+  <name> <roll_no> <cet_marks> <fees>
+
+Constraints
+-----------
+- 1 <= N <= 20
+- name is a single whitespace-free token of length 1..49 characters.
+- roll_no is an integer; cet_marks and fees are non-negative numbers.
+- Initial test cases use strictly distinct CET marks; tie ordering is
+  unspecified because the syllabus defines no tie-break rule.
+- Print no input prompts.
+
+Output format
+-------------
+First line: header
+  Name Roll No CET Marks Fees
+Next N lines (sorted in descending order of CET marks):
+  <name> <roll_no> <cet_marks> <fees>
+
+Recommended floating-point formatting: %.2f for cet_marks and fees
+(evaluated using comparator=float_tol, float_tolerance=0.01,
+line-preserving).
+
+Sample
+------
+See samples/01.in (3 students) and samples/01.out (sorted descending
+by CET marks).
+
+Marks
+-----
+10 LabCheck practice marks (4 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

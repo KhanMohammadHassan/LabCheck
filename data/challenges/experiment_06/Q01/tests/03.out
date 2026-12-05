@@ -1,0 +1,3 @@
+Inside call by value: a = 12, b = -5
+After call by value: a = -5, b = 12
+After call by reference: a = 12, b = -5

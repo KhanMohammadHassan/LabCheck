@@ -1,0 +1,63 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 7 (LO2, LO4):
+
+Image processing technique involves matrix addition, subtraction,
+multiplication and transpose. Kindly propose solution with your
+programming skill.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP07-Q01 and
+supplied practical code C_Programming_Experiments.pdf page 7)
+Write a C program that reads two 3x3 integer matrices from stdin (18
+integers in row-major order: 9 for Matrix 1, then 9 for Matrix 2),
+computes their Sum (m1 + m2), Difference (m1 - m2), Product (m1 * m2),
+and Transpose of Product (prod^T), and prints all four labelled 3x3
+result matrices in that order.
+
+Concepts practised
+------------------
+- Two-dimensional arrays (int m[3][3])
+- Nested for loops for matrix arithmetic and transposition
+- Helper function for displaying a 3x3 matrix
+
+Input format
+------------
+18 whitespace-separated integers (first 9 fill Matrix 1 row-wise,
+next 9 fill Matrix 2 row-wise):
+  m1[0][0] m1[0][1] ... m1[2][2] m2[0][0] ... m2[2][2]
+
+Constraints
+-----------
+- Fixed dimensions: 3 x 3 for both matrices.
+- Each element is in [-1000, 1000], keeping all product sums
+  (at most 3,000,000) safely inside 32-bit signed int.
+- Transpose applies to the product matrix (matching the supplied code).
+- Print no input prompts and do not echo Matrix 1 or Matrix 2.
+
+Output format
+-------------
+Print four labelled 3x3 matrices (one row per line) in exact order:
+Sum:
+<3 rows of 3 integers>
+Difference:
+<3 rows of 3 integers>
+Product:
+<3 rows of 3 integers>
+Transpose of Product:
+<3 rows of 3 integers>
+
+Evaluated using norm_ws (line-preserving; horizontal spacing/tabs
+between numbers on the same row are normalized).
+
+Sample
+------
+See samples/01.in (professor's 3x3 sample matrices) and samples/01.out
+for the 16-line labelled output.
+
+Marks
+-----
+10 LabCheck practice marks (4 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

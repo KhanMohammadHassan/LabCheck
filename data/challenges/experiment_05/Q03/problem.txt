@@ -1,0 +1,50 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 5, Question 5.3 (LO3):
+
+Write a C program to find the value of y using a recursive function,
+where x=y^n.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP05-Q03 and
+Challenge Inventory Amendment v0.2.1 Section 3)
+Write a C program using a recursive function power(int y, int n) that
+reads integers y and n from stdin, computes x = y^n recursively
+(returning 1 when n == 0), and prints "x = <value>".
+
+Concepts practised
+------------------
+- Recursive function with base case (n == 0 -> return 1)
+- Integer exponentiation via y * power(y, n - 1)
+- Signed base / zero-exponent edge cases without overflow
+
+Input format
+------------
+Two whitespace-separated integers on stdin:
+  y n
+
+Constraints
+-----------
+- -8 <= y <= 8
+- 0 <= n <= 10
+- Bounds keep every result within signed 32-bit int
+  (largest magnitude is 8^10 = 1,073,741,824).
+- Must use a recursive function; print no prompts or extra text.
+
+Output format
+-------------
+Print a single line ending with a newline:
+x = <value>
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("2 5") and samples/01.out ("x = 32").
+
+Marks
+-----
+10 LabCheck practice marks (7 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

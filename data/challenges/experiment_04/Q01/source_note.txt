@@ -1,0 +1,47 @@
+Source and Provenance Note — EXP04-Q01 (Experiment 4, Question 4.1)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 6 (printed page 33), Experiment 4, Question 4.1,
+  mapped to Lab Outcome LO3.
+
+Supplied Practical Journal Reference:
+- File: sources materials/C_Programming_Experiments.pdf
+- Location: PDF page 1 (labeled "EXP1 Experiment 4.1").
+
+Lecture Slide Reference:
+- File: 3. Functions.pdf
+- Verified sections used: pages 2-8 (user-defined functions and
+  parameter passing; Exp 4.1 itself does not appear as a slide).
+
+Solution Provenance & Repairs (source_status=repaired):
+- Supplied code in C_Programming_Experiments.pdf page 1 was repaired
+  to fix bugs, remove prompts, and satisfy standard C11:
+  1. Replaced the supplied 1..min(num, den) GCD loop, which executes
+     zero iterations and leaves gcd = 1 whenever num <= 0 or den < 0,
+     with positive-magnitude Euclidean GCD (find_gcd) and explicit sign
+     and zero normalization (negative denominators flip sign to the
+     numerator; zero numerator simplifies to 0/1).
+  2. Removed interactive printf("Enter ...") prompts; retained exact
+     result labels from supplied page 1 ("Simplified first fraction:",
+     "Simplified second fraction:", "Sum of fractions (simplified):").
+  3. Changed zero-denominator termination from "return 1;" (supplied
+     code) to "return 0;" after printing "Denominator cannot be zero."
+     so LabCheck's evaluator does not misclassify an expected handled
+     zero-denominator output as TEST_RUNTIME_ERROR.
+  4. Updated "int main()" to standard C11 "int main(void)".
+
+Engineering Assumptions (LabCheck Contract, Not Faculty Instructions):
+- Input domain bounded to [-10000, 10000] so num1*den2 + num2*den1 and
+  den1*den2 stay far below 32-bit int limits.
+- Zero denominator behavior and clean 0 exit status are documented as
+  part of Approved I/O Contract EXP04-Q01 and evaluator exit rules.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=9/9, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

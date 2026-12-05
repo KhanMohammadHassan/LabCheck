@@ -1,0 +1,65 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 6
+(printed page 33), Experiment 3, Question 3.3 (LO2):
+
+Write a program which to find the grace marks for a student using
+switch. The user should enter the class obtained by the student and
+the number of failed subjects he has failed in.
+– If the student gets first class and the number of subjects he failed
+  in is greater than 3, then he does not get any grace. If the number
+  of subjects he failed in is less than or equal to 3 then the grace
+  is of 5 marks per subject.
+– If the student gets second class and the number of subjects he
+  failed in is greater than 2, then he does not get any grace. If the
+  number of subjects he failed in is less than or equal to 2 then the
+  grace is of 4 marks per subject.
+– If the student gets third class and the number of subjects he failed
+  in is greater than 1, then he does not get any grace. If the number
+  of subjects he failed in is equal to 1 then the grace is of 5 marks
+  per subject
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP03-Q03)
+Write a C program using a switch statement that reads integer
+class_code (1 = First Class, 2 = Second Class, 3 = Third Class) and
+non-negative integer failed_subjects from stdin, and prints the
+total grace marks as "Grace Marks: <value>".
+
+Concepts practised
+------------------
+- switch statement with nested if-else logic
+- Multi-branch rule evaluation and multiplication
+- Prompt-free stdin/stdout I/O formatting
+
+Input format
+------------
+One line containing two whitespace-separated integers:
+  class_code failed_subjects
+
+Constraints
+-----------
+- class_code is 1 (First Class), 2 (Second Class), or 3 (Third Class).
+- 0 <= failed_subjects <= 20
+- Zero failed subjects yields 0 grace marks for all classes (LabCheck
+  default for the unstated zero-failure third-class case).
+- Must use a switch statement; print no input prompts.
+
+Output format
+-------------
+Print a single line ending with a newline:
+Grace Marks: <value>
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("1 2") and samples/01.out ("Grace Marks: 10").
+
+Marks
+-----
+10 LabCheck practice marks (12 equal-weight test cases covering zero
+failures, every positive allowed count, and threshold overflows).
+This is a LabCheck practice allocation, not a college
+internal-assessment mark.

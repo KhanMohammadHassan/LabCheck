@@ -1,0 +1,53 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 5, Question 5.1 (LO3):
+
+A 5-digit positive integer is entered through the keyboard, write a
+function to calculate sum of digits of the 5-digit number:
+(1) Without using recursion, (2) Using recursion
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP05-Q01 and
+Challenge Inventory Amendment v0.2.1 Section 1)
+Write a C program (single submission file) containing both an iterative
+(non-recursive) function and a recursive function to compute the sum of
+digits of one 5-digit positive integer read from stdin, printing both
+results on separate labelled lines.
+
+Concepts practised
+------------------
+- Function prototypes and calls
+- Iterative digit extraction (% 10 and / 10 in a while loop)
+- Recursion with an explicit base case (num == 0)
+
+Input format
+------------
+One 5-digit positive integer on stdin:
+  num
+
+Constraints
+-----------
+- 10000 <= num <= 99999
+- One source file must implement and invoke both methods on the same
+  input value; recursive helper must have an explicit base case.
+- Print no prompts or extra diagnostic text.
+
+Output format
+-------------
+Print exactly 2 lines ending with newlines:
+Iterative: <sum>
+Recursive: <sum>
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("12345") and samples/01.out ("Iterative: 15" /
+"Recursive: 15").
+
+Marks
+-----
+10 LabCheck practice marks (5 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

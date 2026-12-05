@@ -1,0 +1,53 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 11 (LO5):
+
+Function can return only one value. Now you solve this problem so that
+function can return more than one value.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP11-Q01 and
+supplied practical code C_Programming_Experiments.pdf page 11)
+Write a C program that reads two integers a and b from stdin and calls
+a void function with pointer output parameters
+  void result(int a, int b, int *sum, int *diff, int *product)
+to compute sum = a + b, diff = a - b, and product = a * b, then prints
+the three labelled result lines below.
+
+Concepts practised
+------------------
+- Passing pointer output parameters (&s, &d, &p) to a function
+- Dereferencing pointers (*sum, *diff, *product) to write results
+- Returning multiple computed outputs from a void function
+
+Input format
+------------
+One line containing two whitespace-separated integers:
+  a b
+
+Constraints
+-----------
+- -10000 <= a, b <= 10000
+- Bounds guarantee sum, difference, and product (up to 100,000,000)
+  remain well inside signed 32-bit int.
+- Print no input prompts or extra lines.
+
+Output format
+-------------
+Print exactly 3 lines ending with newlines:
+Sum = <sum>
+Difference = <diff>
+Product = <product>
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("25 10") and samples/01.out.
+
+Marks
+-----
+10 LabCheck practice marks (5 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

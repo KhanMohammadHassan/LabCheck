@@ -1,0 +1,70 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 6
+(printed page 33), Experiment 2, Question 2.4 (LO2):
+
+Write a C program to generate following patterns
+*
+**
+***
+****
+*****
+******
+*******
+******
+*****
+****
+***
+**
+*
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP02-Q04)
+Write a C program using nested loops that takes no input and prints
+the 13-line contiguous asterisk pattern shown above (increasing from 1
+to 7 stars, then decreasing from 6 back to 1) with no spaces.
+
+Concepts practised
+------------------
+- Nested for loops
+- Row/column iteration bounds and output formatting
+
+Input format
+------------
+No input (stdin is empty).
+
+Constraints
+-----------
+- Fixed 13-line pattern: star counts per line are
+  1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1.
+- Do not insert leading, trailing, or inter-star spaces.
+
+Output format
+-------------
+Print exactly 13 lines of contiguous '*' characters followed by '\n':
+*
+**
+***
+****
+*****
+******
+*******
+******
+*****
+****
+***
+**
+*
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in (empty stdin) and samples/01.out for the expected
+13-line star pattern.
+
+Marks
+-----
+10 LabCheck practice marks (1 equal-weight test case). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

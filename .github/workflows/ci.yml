@@ -1,0 +1,29 @@
+name: LabCheck C11 CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc make libncurses-dev vim
+
+      - name: Verify headers, build targets, unit tests, and 21 challenge bundles
+        run: |
+          make clean
+          make headers-check
+          make all
+          make verify-challenges
+          make test
+          ./build/verify_challenges

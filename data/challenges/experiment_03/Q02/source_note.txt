@@ -1,0 +1,38 @@
+Source and Provenance Note — EXP03-Q02 (Experiment 3, Question 3.2)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 6 (printed page 33), Experiment 3, Question 3.2,
+  mapped to Lab Outcome LO2.
+
+Supplied Practical Journal Reference:
+- None. sources materials/C_Programming_Experiments.pdf contains no
+  supplied code for Experiment 3.2.
+
+Lecture Slide Reference:
+- File: 2. Control Structures.pdf
+- Verified sections used: pages 28-30 (switch statement syntax, case
+  labels, break, default) and pages 10-12 (related marks-to-division
+  if-else exercise).
+
+Solution Provenance (source_status=generated):
+- No practical-journal reference solution exists for Experiment 3.2.
+- The reference solution (reference.c) switches on (marks / 10) using
+  grouped cases (10, 9, 8, 7 -> Distinction; 6 -> First Class;
+  5 -> Second Class; 4 -> Third Class; 3, 2, 1, 0 -> Fail), preserving
+  the explicit syllabus switch requirement without compiler-specific
+  case-range extensions.
+
+Engineering Assumptions (LabCheck Contract, Not Faculty Instructions):
+- Input is assumed valid integer marks in [0, 100]; invalid-range
+  handling is not part of Approved I/O Contract EXP03-Q02.
+- Exact class label strings match the syllabus table verbatim.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=10/10, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

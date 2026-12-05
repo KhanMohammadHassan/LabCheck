@@ -1,0 +1,47 @@
+Source and Provenance Note — EXP05-Q02 (Experiment 5, Question 5.2)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 7 (printed page 34), Experiment 5, Question 5.2,
+  mapped to Lab Outcome LO3.
+
+Supplied Practical Journal Reference:
+- File: sources materials/C_Programming_Experiments.pdf
+- Location: PDF page 4 (labeled "EXP4 Experiment 5.2"), which adds
+  "Fibonacci series: 0, 1, 1, 2, 3, 5, 8, 13, 21, ..." and gives two
+  implementations ("// Iterative" and "// Recursive").
+
+Lecture Slide Reference:
+- File: 3. Functions.pdf
+- Verified sections used: pages 18-20 (Experiment 5.2 statement plus
+  both the iterative loop solution and the recursive fibo() version).
+
+Solution Provenance & Repairs (source_status=repaired):
+- Supplied code (C_Programming_Experiments.pdf page 4 and
+  3. Functions.pdf pages 19-20) reads number of terms N and prints
+  "Fibonacci Series: " followed by the first N terms starting at 0, 1.
+- reference.c adapts the supplied iterative version for standard C11
+  and the locked LabCheck I/O contract:
+  1. Changed non-standard "void main()" to "int main(void)" returning 0.
+  2. Removed the interactive prompt "Enter the number of terms: ".
+  3. Added clean bounds check (1 <= N <= 20) and space formatting.
+
+Engineering Assumptions & Known Ambiguities (LabCheck Decisions):
+- Knockout-team wording vs lecture series output: The syllabus text
+  asks "If there are 8 teams, how many possible paths to the final?",
+  whereas both the supplied practical PDF and lecture slides actually
+  read N and print the first N Fibonacci terms starting at 0, 1. Per
+  Approved I/O Contract EXP05-Q02, LabCheck follows the professor's
+  first-N-terms series behaviour while preserving the syllabus question
+  statement verbatim in problem.txt.
+- Bounded N <= 20 ensures 32-bit int never overflows and avoids slow
+  exponential recursion if a student chooses the recursive fibo(i) form.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=5/5, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

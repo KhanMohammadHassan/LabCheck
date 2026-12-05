@@ -1,0 +1,55 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 6 (LO3, LO5):
+
+Write a program to swap two numbers using a function. Pass the values
+to be swapped to this function using call by value and call by
+reference method.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP06-Q01)
+Write a C program that reads two integers a and b from stdin and
+demonstrates both swap_by_value(int x, int y) (modifying local copies
+only while leaving caller variables unchanged) and
+swap_by_reference(int *x, int *y) (modifying caller variables via
+pointers). Print the three labelled status lines below.
+
+Concepts practised
+------------------
+- Passing arguments by value (local parameter copies)
+- Passing addresses (&a, &b) to pointer parameters (*x, *y)
+- Distinguishing local scope from caller memory modification
+
+Input format
+------------
+One line containing two whitespace-separated integers:
+  a b
+
+Constraints
+-----------
+- -1000000 <= a, b <= 1000000
+- Must demonstrate both a call-by-value swap function and a
+  pointer-based swap function in one submission.
+- Note: C always passes function arguments by value; the syllabus
+  phrase "call by reference" refers to passing pointer values.
+- Print no prompts or extra text.
+
+Output format
+-------------
+Print exactly 3 lines ending with newlines:
+Inside call by value: a = <swapped_x>, b = <swapped_y>
+After call by value: a = <a>, b = <b>
+After call by reference: a = <b>, b = <a>
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("10 20") and samples/01.out.
+
+Marks
+-----
+10 LabCheck practice marks (4 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

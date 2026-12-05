@@ -1,0 +1,39 @@
+Source and Provenance Note — EXP02-Q02 (Experiment 2, Question 2.2)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 5 (printed page 32), Experiment 2, Question 2.2,
+  mapped to Lab Outcome LO2.
+
+Supplied Practical Journal Reference:
+- None. sources materials/C_Programming_Experiments.pdf contains no
+  supplied code for Experiment 2.2.
+
+Lecture Slide Reference:
+- File: 2. Control Structures.pdf
+- Verified sections used: pages 19-22 (for loop and nested for loops).
+
+Solution Provenance (source_status=generated):
+- No practical-journal reference solution exists for Experiment 2.2.
+- The reference solution (reference.c) was authored for LabCheck using
+  nested for loops at the taught Module 2 control-structures level.
+- Because 0.5 is an exact power-of-two fraction in IEEE-754 binary
+  floating point, x += 0.5 accumulates zero rounding error across
+  [5.5, 12.5], producing all 15 values reliably per y iteration.
+
+Engineering Assumptions (LabCheck Contract, Not Faculty Instructions):
+- Header and column order: Approved I/O Contract EXP02-Q02 defines the
+  exact header line "i y x" and row order (y-major 1..6, x-major
+  5.5..12.5 step 0.5, total 90 data rows).
+- Numeric format and comparator: Recommended %.2f %d %.1f evaluated
+  with comparator=float_tol (tolerance 0.01), preserving line count
+  and order.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=1/1, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

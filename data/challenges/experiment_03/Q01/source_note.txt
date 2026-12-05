@@ -1,0 +1,38 @@
+Source and Provenance Note — EXP03-Q01 (Experiment 3, Question 3.1)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 6 (printed page 33), Experiment 3, Question 3.1,
+  mapped to Lab Outcome LO2 (table LO2 block spans Exp 3).
+
+Supplied Practical Journal Reference:
+- None. sources materials/C_Programming_Experiments.pdf contains no
+  supplied code for Experiment 3.1.
+
+Lecture Slide Reference:
+- File: 2. Control Structures.pdf
+- Verified sections used: pages 2-4 (if conditions) and pages 19-21
+  (for loop).
+
+Solution Provenance (source_status=generated):
+- No practical-journal reference solution exists for Experiment 3.1.
+- The reference solution (reference.c) streams the N numbers through
+  a for loop maintaining running min_val and max_val variables. This
+  avoids introducing arrays before Module 4 (Experiment 7).
+
+Engineering Assumptions (LabCheck Contract, Not Faculty Instructions):
+- Input framing: Approved I/O Contract EXP03-Q01 specifies leading
+  count N (1..100) followed by N integers, avoiding an interactive
+  "continue? (y/n)" loop.
+- Value domain [-1000000, 1000000]: Chosen per contract to guarantee
+  difference max_val - min_val never overflows signed 32-bit int.
+- Output format: Exact line "Range: <value>".
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=6/6, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

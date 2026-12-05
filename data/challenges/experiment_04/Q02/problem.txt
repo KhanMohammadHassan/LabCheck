@@ -1,0 +1,52 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 6
+(printed page 33), Experiment 4, Question 4.2 (LO3):
+
+A 7-year child is allowed to play online chess game only if he is able
+to identify whether the number given to him is prime or not. Help the
+child with your programming solution.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP04-Q02 and
+supplied practical solution C_Programming_Experiments.pdf page 2)
+Write a C program using a user-defined function (e.g. ChkPrime) that
+reads one integer n from stdin and prints "<n> is a prime number." or
+"<n> is not a prime number.".
+
+Concepts practised
+------------------
+- Function declaration (prototype) and definition
+- Returning truth values (1 or 0) from a helper function
+- Divisibility checking loop (2 through n / 2)
+
+Input format
+------------
+One integer n on stdin:
+  n
+
+Constraints
+-----------
+- -100000 <= n <= 1000000
+- Values n <= 1 are not prime.
+- For n > 1, n is prime if no integer in [2, n / 2] divides n evenly.
+- Print no prompts or extra text.
+
+Output format
+-------------
+Print a single line ending with a newline:
+<n> is a prime number.
+or
+<n> is not a prime number.
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("7") and samples/01.out ("7 is a prime number.").
+
+Marks
+-----
+10 LabCheck practice marks (8 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

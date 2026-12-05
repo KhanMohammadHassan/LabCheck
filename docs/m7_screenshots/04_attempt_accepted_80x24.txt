@@ -1,0 +1,26 @@
+# Accepted Attempt Result Screen (80x24, EXP04-Q02)
+
+ Attempt Result - [EXP04-Q02] Prime Number Check                [[ ACCEPTED ]]
+ +- TEST PASS METER -------------------+- SCORE METER ------------------------+
+ | PASS [||||||||||||||||||]  8/8      | SCORE [||||||||||||||||||] 10.00/10  |
+ +-------------------------------------+--------------------------------------+
+ Status: ACCEPTED | Passed: 8/8 | Marks: 10.00 / 10 | Warnings: No
+ Summary: ACCEPTED (8/8 tests passed, 10.00/10 marks)
+
+ +--[ Per-Test Results ]------------------------------------------------------+
+ Test 01: PASS                 (exit=0, sig=0, 6 ms) - Passed (6 ms)
+ Test 02: PASS                 (exit=0, sig=0, 5 ms) - Passed (5 ms)
+ Test 03: PASS                 (exit=0, sig=0, 5 ms) - Passed (5 ms)
+ Test 04: PASS                 (exit=0, sig=0, 5 ms) - Passed (5 ms)
+ Test 05: PASS                 (exit=0, sig=0, 5 ms) - Passed (5 ms)
+ Test 06: PASS                 (exit=0, sig=0, 5 ms) - Passed (5 ms)
+ Test 07: PASS                 (exit=0, sig=0, 5 ms) - Passed (5 ms)
+ Test 08: PASS                 (exit=0, sig=0, 5 ms) - Passed (5 ms)
+
+
+
+
+
+
+
+ [Up/Down/Pg] Scroll  [b] Question  [l] Challenge List  [q] Quit

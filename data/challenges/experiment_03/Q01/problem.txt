@@ -1,0 +1,50 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 6
+(printed page 33), Experiment 3, Question 3.1 (LO2):
+
+Write a program to find the range of a set of numbers. Range is the
+difference between the smallest and biggest number in the list.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP03-Q01)
+Write a C program that reads count N followed by N integers from
+stdin, determines the minimum and maximum values in the sequence, and
+prints "Range: <max - min>".
+
+Concepts practised
+------------------
+- Looping over a count-controlled input stream (for loop)
+- Tracking running minimum and maximum without arrays
+- Subtraction and formatted stdout output
+
+Input format
+------------
+First integer N, followed by N whitespace-separated integers:
+  N
+  v1 v2 ... vN
+
+Constraints
+-----------
+- 1 <= N <= 100
+- Each integer value is in [-1000000, 1000000], ensuring
+  max_val - min_val (up to 2,000,000) fits safely in 32-bit int.
+- Print no prompts or extra diagnostic text.
+
+Output format
+-------------
+Print a single line ending with a newline:
+Range: <value>
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("5" followed by "10 25 3 18 7") and samples/01.out
+("Range: 22").
+
+Marks
+-----
+10 LabCheck practice marks (6 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

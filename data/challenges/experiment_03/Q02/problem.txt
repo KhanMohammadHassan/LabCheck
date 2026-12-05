@@ -1,0 +1,60 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 6
+(printed page 33), Experiment 3, Question 3.2 (LO2):
+
+Write a program using a switch-case to display the class according to
+the marks scored by the student. The marks scored is taken as input
+and the class is displayed according to the following range:
+
+  Marks    Class
+  70-100   Distinction
+  60-69    First Class
+  50-59    Second Class
+  40-49    Third Class
+  0-39     Fail
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP03-Q02)
+Write a C program using a switch statement that reads one integer
+mark in [0, 100] from stdin and prints the corresponding class label.
+
+Concepts practised
+------------------
+- switch-case statement and case fall-through grouping
+- Integer division (marks / 10) for score-band classification
+- Exact stdout label formatting without prompts
+
+Input format
+------------
+One integer mark on stdin:
+  marks
+
+Constraints
+-----------
+- 0 <= marks <= 100
+- Solution must use a switch statement (for example switch (marks / 10),
+  handling all cases including marks == 100).
+- Print no prompts or extra text.
+
+Output format
+-------------
+Print one of the exact class labels followed by a newline:
+Distinction
+First Class
+Second Class
+Third Class
+Fail
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("65") and samples/01.out ("First Class").
+
+Marks
+-----
+10 LabCheck practice marks (10 equal-weight boundary test cases).
+This is a LabCheck practice allocation, not a college
+internal-assessment mark.

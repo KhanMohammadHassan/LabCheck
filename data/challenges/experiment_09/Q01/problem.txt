@@ -1,0 +1,59 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 9 (LO3):
+
+Word editor needs to give count of blank spaces, digits, vowels and
+consonants in the sentences. Kindly help them with your programming
+solution.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP09-Q01 and
+supplied practical code C_Programming_Experiments.pdf page 9)
+Write a C program that reads one sentence line from stdin using
+fgets(), strips trailing '\r'/'\n', and prints the sentence length
+and exact counts of blank spaces (' '), digits ('0'-'9'), vowels
+(A/E/I/O/U case-insensitive), and consonants (other ASCII alphabetic
+letters only; punctuation/symbols are NOT counted as consonants).
+
+Concepts practised
+------------------
+- String length (strlen) and character-by-character traversal
+- Bounded input via fgets() and newline stripping
+- ASCII character classification (spaces, digits, vowels, consonants)
+
+Input format
+------------
+One line of text on stdin (may contain spaces, digits, punctuation,
+or be empty except for trailing newline):
+  <sentence>
+
+Constraints
+-----------
+- Printable ASCII line of length at most 200 characters (excluding
+  line ending).
+- Do not use gets() (removed from C11).
+- Punctuation and non-alphabetic characters contribute to Sentence
+  length, not to Consonants.
+- Print no input prompts.
+
+Output format
+-------------
+Print exactly 5 lines ending with newlines:
+Sentence length: <length>
+Blank spaces: <spaces>
+Digits: <digits>
+Vowels: <vowels>
+Consonants: <consonants>
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("Hello World 2026!") and samples/01.out.
+
+Marks
+-----
+10 LabCheck practice marks (6 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

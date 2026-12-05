@@ -1,0 +1,41 @@
+Source and Provenance Note — EXP11-Q01 (Experiment 11)
+=====================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 7 (printed page 34), Experiment 11, mapped to Lab
+  Outcome LO5.
+
+Supplied Practical Journal Reference:
+- File: sources materials/C_Programming_Experiments.pdf
+- Location: PDF page 11 ("Experiment 11").
+
+Lecture Slide Reference:
+- File: 3. Functions.pdf
+- Verified sections used: pages 23-26 (pointer fundamentals) and
+  pages 29-30 ("Experiment 11" result() implementation).
+
+Solution Provenance & Repairs (source_status=repaired):
+- Supplied code (C_Programming_Experiments.pdf page 11 and
+  3. Functions.pdf page 30) defines:
+  void result(int a, int b, int *sum, int *diff, int *product)
+  with hardcoded operands int x = 25, y = 10;.
+- Repairs in reference.c:
+  1. Changed "int main()" to standard C11 "int main(void)".
+  2. Read operands a and b from stdin instead of hardcoding 25 and 10
+     (moving 25 10 into Sample 01 / Test 01).
+  3. Retained the exact result() pointer-output function and exact
+     output labels ("Sum = ", "Difference = ", "Product = ").
+
+Engineering Assumptions (LabCheck Contract, Not Faculty Instructions):
+- Input operands read from stdin per Approved I/O Contract EXP11-Q01
+  so positive, zero, and negative test cases can be evaluated.
+- Operand bounds [-10000, 10000] prevent signed integer overflow.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=5/5, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 2).

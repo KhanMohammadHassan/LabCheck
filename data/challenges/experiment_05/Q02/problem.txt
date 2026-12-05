@@ -1,0 +1,55 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 5, Question 5.2 (LO3):
+
+Write a C program to find a solution to the following problem. In a
+knockout game, the number of ways teams can reach the final follows
+Fibonacci pattern. If there are 8 teams, how many possible paths to
+the final?
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP05-Q02 and
+the professor's practical/lecture implementation)
+Write a C program that reads integer N (number of terms, 1 <= N <= 20)
+from stdin and prints the first N Fibonacci terms starting at 0 1 1
+2 3 ... on a single line labelled "Fibonacci Series:".
+
+Concepts practised
+------------------
+- Sequence generation using loops / iterative state updates
+  (or recursive helper function fibo(int n))
+- Handling initial Fibonacci base terms (0, 1)
+- Single-line series formatting on stdout
+
+Input format
+------------
+One integer N on stdin (number of terms):
+  N
+
+Constraints
+-----------
+- 1 <= N <= 20
+- At N = 20, the 20th term printed (F(19) = 4181) fits easily within
+  signed 32-bit int with no risk of overflow.
+- Print no input prompts or extra lines.
+
+Output format
+-------------
+Print a single line ending with a newline:
+Fibonacci Series: <t1> <t2> ... <tN>
+starting from t1 = 0, t2 = 1, t3 = 1, t4 = 2, ...
+
+Evaluated using norm_ws (line-preserving; harmless trailing spaces
+on the line are ignored).
+
+Sample
+------
+See samples/01.in ("5") and samples/01.out
+("Fibonacci Series: 0 1 1 2 3").
+
+Marks
+-----
+10 LabCheck practice marks (5 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

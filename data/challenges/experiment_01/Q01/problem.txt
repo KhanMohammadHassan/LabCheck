@@ -1,0 +1,70 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 4
+(printed page 31), Experiment 1, Question 1.1 (LO1):
+
+Solve following problem for demonstration of basic syntax and symantics.
+eg: Write a program to print student details in the following format:
+-----------------------------------------------------
+Name: Sahil Gandhi
+Roll No: 21
+Blood Group: A
+Class  Sem  Math  Robotics  Digi. Electronics  C Prog  Total
+-----------------------------------------------------
+FE     I     85      87           81             89     342
+Percentage: 85.5%
+-----------------------------------------------------
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP01-Q01)
+Write a C program that stores the fixed sample student record from the
+syllabus, computes the total marks and percentage, and prints the
+formatted report on stdout using the exact line layout below.
+
+Concepts practised
+------------------
+- Basic C program structure (#include <stdio.h>, int main(void))
+- Variables, constants, and data types (int, double, string literals)
+- Arithmetic operators (+ and floating-point division)
+- Formatted output using printf()
+
+Input format
+------------
+No input (stdin is empty).
+
+Constraints
+-----------
+- Use the fixed student data:
+  Name: Sahil Gandhi, Roll No: 21, Blood Group: A, Class: FE, Sem: I,
+  Math: 85, Robotics: 87, Digi. Electronics: 81, C Prog: 89.
+- Total marks = 342 (sum of the 4 subject marks).
+- Percentage = total / 4.0 = 85.5% (assuming 100 maximum marks per
+  subject, as indicated by 342 / 4 = 85.5%).
+- Print no interactive prompts or extra debug lines.
+
+Output format
+-------------
+Print exactly 9 lines in the following order and wording (three dashed
+separator lines of 60 '-' characters; norm_ws ignores horizontal
+spacing differences within lines while preserving line order and content):
+
+------------------------------------------------------------
+Name: Sahil Gandhi
+Roll No: 21
+Blood Group: A
+Class  Sem  Math  Robotics  Digi. Electronics  C Prog  Total
+------------------------------------------------------------
+FE     I    85    87        81                 89      342
+Percentage: 85.5%
+------------------------------------------------------------
+
+Sample
+------
+See samples/01.in (empty stdin) and samples/01.out for the expected
+9-line output corresponding to the syllabus demonstration record.
+
+Marks
+-----
+10 LabCheck practice marks (1 equal-weight test case). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

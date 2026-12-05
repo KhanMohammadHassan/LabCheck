@@ -1,0 +1,70 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 12 (LO6):
+
+Intelligence team needs their data to be encrypted and decrypted at
+sender and receiver side. Kindly help them with your programming
+solution.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP12-Q01 and
+supplied practical code C_Programming_Experiments.pdf page 12)
+Write a C program that reads a message line and an integer shift key
+(1..5) from stdin, strips the trailing newline before shifting, shifts
+each message character forward by +key, writes the shifted message to
+"encrypted.txt" with NO trailing newline, prints "Encrypted data: ...",
+reopens "encrypted.txt" to read the shifted text back, shifts by -key,
+and prints "Decrypted message: ...".
+
+Note: This is an introductory file-I/O character-shift demonstration,
+not cryptographically secure encryption.
+
+Concepts practised
+------------------
+- Text file creation, writing, and reading (fopen, fputs/fprintf,
+  fgets, fclose)
+- Passing character arrays and shift keys via pointers
+- Isolated working-directory file artifact generation (encrypted.txt)
+
+Input format
+------------
+Two lines on stdin:
+  <message>
+  <key>
+
+Constraints
+-----------
+- Message is 1..200 characters; every character is printable ASCII in
+  code range 32 (' ') through 120 ('x') so adding key in [1, 5] stays
+  within printable ASCII 33..125 ('!'..'}').
+- 1 <= key <= 5
+- Strip trailing '\r'/'\n' from message before shifting.
+- Write ONLY the shifted message bytes to "encrypted.txt" in the
+  current working directory with NO trailing newline.
+- Print no input prompts.
+
+Output format
+-------------
+Print exactly 2 lines to stdout ending with newlines:
+Encrypted data: <shifted_message>
+Decrypted message: <original_message>
+
+Declared file artifact check (byte-for-byte):
+- encrypted.txt must match tests/NN.files/encrypted.txt exactly (with
+  no trailing newline).
+
+Evaluated using exact comparison for stdout plus byte-for-byte file
+artifact comparison.
+
+Sample
+------
+See samples/01.in ("Hello" / "3") and samples/01.out ("Encrypted data:
+Khoor" / "Decrypted message: Hello"; file encrypted.txt contains
+"Khoor" without trailing newline).
+
+Marks
+-----
+10 LabCheck practice marks (5 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

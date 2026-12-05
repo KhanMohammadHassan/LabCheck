@@ -1,0 +1,79 @@
+# Challenge Detail Screen (80x24, EXP04-Q02)
+
+--- Page 1 (HUD + Official Question) ---
+ [EXP04-Q02] Exp 4 Q4.2 - Prime Number Check                           [10 PTS]
+ +- SCORE & PROGRESS ------------------+- SOURCE & LATEST --------------------+
+ | BEST [....:....:....:...]  0.00/10  | SRC: Empty | NOT_ATTEMPTED           |
+ +-------------------------------------+--------------------------------------+
+ Marks: 10 | Saved Source: No | Best: 0.00/10 | Latest: NOT_ATTEMPTED
+
+ +--[ Official Question ]-----------------------------------------------------+
+ Official question
+ -----------------
+ Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 6
+ (printed page 33), Experiment 4, Question 4.2 (LO3):
+
+ A 7-year child is allowed to play online chess game only if he is able
+ to identify whether the number given to him is prime or not. Help the
+ child with your programming solution.
+
+ LabCheck task
+ -------------
+ (LabCheck wording, derived from Approved I/O Contract EXP04-Q02 and
+ supplied practical solution C_Programming_Experiments.pdf page 2)
+ Write a C program using a user-defined function (e.g. ChkPrime) that
+ reads one integer n from stdin and prints "<n> is a prime number." or
+ "<n> is not a prime number.".
+ [Up/Down/Pg] Scroll  [e] Edit(Vim)  [r] Run/Eval  [b] Back  [q] Quit
+
+--- Scrolled View (I/O Contract & Provenance) ---
+ [EXP04-Q02] Exp 4 Q4.2 - Prime Number Check                           [10 PTS]
+ +- SCORE & PROGRESS ------------------+- SOURCE & LATEST --------------------+
+ | BEST [....:....:....:...]  0.00/10  | SRC: Empty | NOT_ATTEMPTED           |
+ +-------------------------------------+--------------------------------------+
+ Marks
+ -----
+ 10 LabCheck practice marks (8 equal-weight test cases). This is a
+ LabCheck practice allocation, not a college internal-assessment mark.
+
+ +--[ LabCheck I/O Contract ]-------------------------------------------------+
+ Input: stdin | Output: stdout | Comparator: exact | Tests: 8
+ Limits: 1000 ms timeout, 256 MiB memory, 65536 bytes output, 64 open FDs
+
+ +--[ Source & Provenance Note ]----------------------------------------------+
+ Source and Provenance Note -- EXP04-Q02 (Experiment 4, Question 4.2)
+ ====================================================================
+
+ Official Syllabus Reference:
+ - File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+ - Location: PDF page 6 (printed page 33), Experiment 4, Question 4.2,
+   mapped to Lab Outcome LO3.
+
+ Supplied Practical Journal Reference:
+ [Up/Down/Pg] Scroll  [e] Edit(Vim)  [r] Run/Eval  [b] Back  [q] Quit
+
+--- Scrolled View (Samples & Vim Controls) ---
+ [EXP04-Q02] Exp 4 Q4.2 - Prime Number Check                           [10 PTS]
+ +- SCORE & PROGRESS ------------------+- SOURCE & LATEST --------------------+
+ | BEST [....:....:....:...]  0.00/10  | SRC: Empty | NOT_ATTEMPTED           |
+ +-------------------------------------+--------------------------------------+
+   "<n> is a prime number." / "<n> is not a prime number." plus newline.
+
+ Validation Results:
+ - Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+ - Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+   -fstack-protector-strong -lm (0 warnings).
+ - Verification: ./build/verify_challenges -> compile=PASS,
+   tests=8/8, status=ACCEPTED (samples/01 also verified).
+ - Status: approved (Phase 4 Batch 1).
+
+ +--[ Samples ]---------------------------------------------------------------+
+ Sample 01 Input:
+ 7
+ Sample 01 Expected Output:
+ 7 is a prime number.
+
+ +--[ Vim Controls ]----------------------------------------------------------+
+ Press [e] to open persistent source in Vim. Inside Vim: :w saves, :wq saves
+ and exits, :q! exits without saving.
+ [Up/Down/Pg] Scroll  [e] Edit(Vim)  [r] Run/Eval  [b] Back  [q] Quit

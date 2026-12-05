@@ -1,0 +1,49 @@
+Source and Provenance Note — EXP12-Q01 (Experiment 12)
+=====================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 7 (printed page 34), Experiment 12, mapped to Lab
+  Outcome LO6.
+
+Supplied Practical Journal Reference:
+- File: sources materials/C_Programming_Experiments.pdf
+- Location: PDF page 12 ("Experiment 12").
+
+Lecture Slide Reference:
+- File: 6. Files.pdf
+- Verified sections used: pages 2-8 (file modes "r"/"w", fopen,
+  fclose) and pages 14-16 ("Experiment 12" encrypt/decrypt functions
+  and sender/receiver file workflow).
+
+Solution Provenance & Repairs (source_status=repaired):
+- Supplied code (C_Programming_Experiments.pdf page 12 and
+  6. Files.pdf pages 15-16) did not strip '\n' after fgets(), which
+  shifted '\n' into a control character and embedded it in
+  encrypted.txt; it also printed interactive prompts and extra blank
+  lines.
+- Repairs in reference.c:
+  1. Changed "int main()" to standard C11 "int main(void)" and bounded
+     the message buffer to 256 bytes (1..200 character contract).
+  2. Stripped trailing '\r'/'\n' immediately after fgets() so only
+     message characters are shifted and written to encrypted.txt.
+  3. Bounded key to [1, 5], checked fputs()/fgets() return values,
+     and removed prompts/banner headers to match Contract EXP12-Q01.
+
+Engineering & Security Clarification (LabCheck Decisions):
+- Not secure cryptography: The +key / -key character shift is strictly
+  an introductory C file-I/O learning exercise, not real security
+  encryption.
+- ASCII domain [32, 120] and key [1, 5] guarantee shifted characters
+  remain printable ASCII 33..125 without whitespace/control-char bugs.
+- Every test executes in an isolated runner working directory and
+  verifies generated encrypted.txt byte-for-byte with no trailing '\n'.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=5/5, status=ACCEPTED (stdout + byte-for-byte encrypted.txt;
+  samples/01 also verified).
+- Status: approved (Phase 4 Batch 2).

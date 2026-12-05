@@ -1,0 +1,61 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 6
+(printed page 33), Experiment 4, Question 4.1 (LO3):
+
+Give programming solutions to simplify two rational numbers and add
+them. eg:15/18 will be simplified as 5/6
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP04-Q01 and
+supplied practical solution C_Programming_Experiments.pdf page 1)
+Write a C program that reads two rational numbers (num1, den1, num2,
+den2) from stdin. If either denominator is zero, print "Denominator
+cannot be zero." and exit cleanly (exit code 0). Otherwise simplify
+both fractions, add them, simplify the sum, and print the three
+labelled lines below.
+
+Concepts practised
+------------------
+- Functions for greatest common divisor (GCD) and fraction reduction
+- Euclidean algorithm and sign normalization
+- Pointer parameters or modular arithmetic helpers without overflow
+
+Input format
+------------
+Four whitespace-separated integers (as one or two lines):
+  num1 den1 num2 den2
+
+Constraints
+-----------
+- -10000 <= num1, den1, num2, den2 <= 10000
+- Bounds keep intermediate cross-products (up to 200,000,000) safely
+  within signed 32-bit int.
+- Zero denominator case (den1 == 0 or den2 == 0) is explicitly handled:
+  print "Denominator cannot be zero." and exit with status 0 without
+  attempting division or addition.
+- Simplified fractions must have a positive denominator; zero must be
+  normalized to 0/1.
+
+Output format
+-------------
+When den1 == 0 or den2 == 0 (single line, exit code 0):
+  Denominator cannot be zero.
+
+When den1 != 0 and den2 != 0 (exact 3 lines):
+  Simplified first fraction: <n1>/<d1>
+  Simplified second fraction: <n2>/<d2>
+  Sum of fractions (simplified): <ns>/<ds>
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("15 18\n1 6") and samples/01.out (simplified 5/6,
+1/6, sum 1/1).
+
+Marks
+-----
+10 LabCheck practice marks (9 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

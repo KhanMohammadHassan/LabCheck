@@ -1,0 +1,67 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 5
+(printed page 32), Experiment 2, Question 2.1 (LO2):
+
+Solved following problem for demonstration of condition based
+programming
+eg: Solve the problem of a parent who is looking for an eligible
+candidate for his daughter's marriage. The eligibility criteria are as
+follows:
+1) Candidate Height must be in between 5.8ft to 6 ft.
+2) Candidate weight must be in between 65kg to 75kg.
+3) Candidate must be post graduate with technology/management course
+4) Candidate must be having a Job in multinational company / Indian
+government class-1 officer
+Your program should be able to take required input and decide whether
+candidate is eligible or not.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP02-Q01)
+Write a C program that reads a candidate's height (in feet), weight
+(in kg), postgraduate qualification flag (1 or 0), and eligible job
+flag (1 or 0) from stdin, and prints "Eligible" if all four criteria
+hold or "Not Eligible" otherwise.
+
+Concepts practised
+------------------
+- Relational operators (>=, <=, ==)
+- Logical AND operator (&&)
+- Conditional branching with if / else statements
+- Standard input with scanf() and prompt-free output
+
+Input format
+------------
+One line containing four whitespace-separated values:
+  height_ft weight_kg postgraduate_flag eligible_job_flag
+where height_ft and weight_kg are real numbers and postgraduate_flag
+and eligible_job_flag are integers (1 = yes, 0 = no).
+
+Constraints
+-----------
+- Height and weight are sensible finite positive real values (e.g.
+  height in [3.0, 8.0] ft, weight in [30.0, 200.0] kg).
+- Eligibility bounds are inclusive:
+  height_ft >= 5.8 && height_ft <= 6.0
+  weight_kg >= 65.0 && weight_kg <= 75.0
+- Both integer flags are valid 0 or 1 values; eligibility requires
+  postgraduate_flag == 1 and eligible_job_flag == 1.
+
+Output format
+-------------
+Print a single line ending with a newline:
+Eligible
+or
+Not Eligible
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("5.9 70 1 1") and samples/01.out ("Eligible").
+
+Marks
+-----
+10 LabCheck practice marks (9 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

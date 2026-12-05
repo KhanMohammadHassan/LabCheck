@@ -1,0 +1,64 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 5
+(printed page 32), Experiment 2, Question 2.3 (LO2):
+
+Write a program for a matchstick game being played between the computer
+and a user. Your program should ensure that the computer always wins.
+Rules for the game are as follows:
+– There are 21 matchsticks.
+– The computer asks the player to pick 1, 2, 3, or 4 matchsticks.
+– After the person picks, the computer does its picking.
+– Whoever is forced to pick up the last matchstick loses the game.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP02-Q03)
+Write a C program that starts with 21 matchsticks, reads five valid
+player choices from stdin one turn at a time, applies the winning
+computer counter-pick c = 5 - p after each non-final move, prints the
+deterministic turn transcript below, and declares "Result: Computer
+wins" when the player picks the final matchstick.
+
+Concepts practised
+------------------
+- while loop and conditional branching (if / break)
+- Game-winning invariant (computer maintains 1 + 5*k remaining sticks)
+- Reading scripted turn inputs from stdin without prompts
+
+Input format
+------------
+One line containing five whitespace-separated integers (player picks):
+  p1 p2 p3 p4 p5
+
+Constraints
+-----------
+- Game begins with 21 matchsticks.
+- First four picks (p1..p4) are valid integers in [1, 4].
+- After 4 rounds (each removing 5 sticks total), 1 matchstick remains,
+  so the fifth legal pick p5 is 1 (remaining becomes 0).
+- Print no interactive input prompts; invalid-input handling is outside
+  the contract.
+
+Output format
+-------------
+For each player turn:
+  Player picks: <p>
+  Remaining: <r>
+If remaining > 0 (computer responds with c = 5 - p), also print:
+  Computer picks: <c>
+  Remaining: <r_after_comp>
+When remaining == 0 (after the fifth player pick), print instead:
+  Result: Computer wins
+
+Evaluated using exact comparison.
+
+Sample
+------
+See samples/01.in ("1 2 3 4 1") and samples/01.out for the complete
+19-line turn transcript.
+
+Marks
+-----
+10 LabCheck practice marks (4 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

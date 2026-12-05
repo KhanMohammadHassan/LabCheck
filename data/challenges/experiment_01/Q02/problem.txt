@@ -1,0 +1,65 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 5
+(printed page 32), Experiment 1, Question 1.2 (LO1):
+
+Solve following problem for demonstration of basic syntax and
+semantics.
+eg: Assume that circular ground has a jogging track built along its
+boundary. The radius of the ground is 14 m. The track is 2 m wide
+and is to be paved with square tiles of side 1 m. write a C Program to
+find Area of the track, number of tiles required to cover the track, If
+each tile costs ₹15, find the total cost.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP01-Q02 and
+Challenge Inventory Amendment v0.2.1)
+Write a C program using fixed syllabus constants to compute the area
+of the jogging track (using pi = 3.14 and the LabCheck outward-track
+assumption), the whole number of 1 m x 1 m tiles required (rounded
+upward), and the total paving cost at Rs. 15 per tile. Print the three
+labelled lines below.
+
+Concepts practised
+------------------
+- Variables, constants, and floating-point arithmetic
+- Expressions and operator precedence
+- Built-in math library function ceil() (<math.h>)
+- Formatted output using printf()
+
+Input format
+------------
+No input (stdin is empty).
+
+Constraints
+-----------
+- Fixed syllabus values:
+  ground radius = 14 m, track width = 2 m, tile side = 1 m,
+  cost per tile = Rs. 15.
+- LabCheck deterministic constants (not stated in syllabus):
+  pi = 3.14; track lies outside the 14 m ground (inner radius = 14 m,
+  outer radius = 16 m); fractional tile count rounded upward to a whole
+  tile.
+- Use pure ASCII output: use "m^2" and "Rs. 2835" (no rupee symbol and
+  no comma thousands separator).
+
+Output format
+-------------
+Print exactly 3 lines:
+Track Area: 188.40 m^2
+Tiles Required: 189
+Total Cost: Rs. 2835
+
+(Evaluated with comparator=float_tol, float_tolerance=0.01; non-numeric
+tokens and suffixes such as "Rs." and "m^2" must match exactly.)
+
+Sample
+------
+See samples/01.in (empty stdin) and samples/01.out for the expected
+3-line output.
+
+Marks
+-----
+10 LabCheck practice marks (1 equal-weight test case). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

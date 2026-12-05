@@ -1,0 +1,3 @@
+Inside call by value: a = 7, b = 7
+After call by value: a = 7, b = 7
+After call by reference: a = 7, b = 7

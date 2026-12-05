@@ -1,0 +1,45 @@
+Source and Provenance Note — EXP07-Q01 (Experiment 7)
+====================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 7 (printed page 34), Experiment 7, mapped to Lab
+  Outcomes LO2 and LO4.
+
+Supplied Practical Journal Reference:
+- File: sources materials/C_Programming_Experiments.pdf
+- Location: PDF page 7 ("Experiment 7").
+
+Lecture Slide Reference:
+- File: 5. Arrays and Structure.pdf
+- Verified sections used: pages 9-15 (2D arrays, matrix display,
+  addition/subtraction, Experiment 7 multiplication and transpose).
+
+Solution Provenance & Repairs (source_status=repaired):
+- Supplied code (C_Programming_Experiments.pdf page 7 and
+  5. Arrays and Structure.pdf pages 12-15) hardcoded two fixed 3x3
+  matrices, printed only the input matrices, and ended after computing
+  sum, diff, prod, and trans without displaying any of the 4 results.
+- Repairs in reference.c:
+  1. Changed "int main()" to standard C11 "int main(void)".
+  2. Read 18 integers from stdin into m1[3][3] and m2[3][3] instead of
+     hardcoding fixed matrices (the professor's fixed matrices become
+     Sample 01 / Test 01).
+  3. Added print_matrix() and printed Sum, Difference, Product, and
+     Transpose of Product in exact contract order.
+
+Engineering Assumptions & Known Ambiguities (LabCheck Decisions):
+- Transpose target: The syllabus lists "transpose" without stating
+  which matrix to transpose. Because supplied page 7 explicitly writes
+  "trans[j][i] = prod[i][j]", Approved I/O Contract EXP07-Q01 specifies
+  transposing the product matrix (not faculty guidance beyond code).
+- Fixed 3x3 size and [-1000, 1000] element bounds ensure deterministic
+  32-bit int evaluation without overflow.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=4/4, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 2).

@@ -1,0 +1,48 @@
+Source and Provenance Note — EXP01-Q02 (Experiment 1, Question 1.2)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 5 (printed page 32), Experiment 1, Question 1.2,
+  mapped to Lab Outcome LO1.
+
+Supplied Practical Journal Reference:
+- None. sources materials/C_Programming_Experiments.pdf contains no
+  supplied code for Experiment 1.2.
+
+Lecture Slide Reference:
+- File: 1. Introduction to C Prog..pdf
+- Verified sections used: pages 23 and 32 (constants and PI note),
+  pages 28-30 (double/float/int and format specifiers), pages 38-39
+  (arithmetic), and page 53 (circle area exercise). Note: slide page
+  23 writes "#define PI=3.14" (invalid C macro syntax with '='); this
+  reference uses typed C constants instead.
+
+Solution Provenance (source_status=generated):
+- No practical-journal reference solution exists for Experiment 1.2.
+- The reference solution (reference.c) was authored for LabCheck using
+  standard C11 typed constants, floating-point arithmetic, and ceil()
+  from <math.h> (linked with -lm in the project compiler profile).
+
+Engineering Assumptions & Known Ambiguities (LabCheck Decisions):
+- Outward track geometry (LabCheck assumption, not faculty guidance):
+  The syllabus states only "a jogging track built along its boundary"
+  without saying whether the 2 m track extends inward or outward. Per
+  LabCheck_Challenge_Inventory_Amendment_v0.2.1.md Section 2 and
+  I/O Contract EXP01-Q02, LabCheck assumes outward geometry:
+  inner radius = 14 m, outer radius = 16 m.
+- Value of pi: Approved contract specifies pi = 3.14, giving
+  track area = 3.14 * (16^2 - 14^2) = 3.14 * 60 = 188.40 m^2.
+- Rounding upward (LabCheck assumption): Covering 188.40 m^2 with
+  1 m^2 tiles yields 188.40 tiles; LabCheck assumes ceiling(188.40) =
+  189 whole tiles, making total cost = 189 * 15 = Rs. 2835.
+- ASCII portability: Contract uses "Rs. 2835" (without comma or rupee
+  glyph) and "m^2" for reliable C11/terminal comparison.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=1/1, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

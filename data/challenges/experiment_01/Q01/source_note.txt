@@ -1,0 +1,48 @@
+Source and Provenance Note — EXP01-Q01 (Experiment 1, Question 1.1)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 4 (printed page 31), Experiment 1, Question 1.1,
+  mapped to Lab Outcome LO1.
+
+Supplied Practical Journal Reference:
+- None. sources materials/C_Programming_Experiments.pdf starts at
+  Experiment 4.1 and contains no supplied code for Experiment 1.1.
+
+Lecture Slide Reference:
+- File: 1. Introduction to C Prog..pdf
+- Verified sections used: pages 20-25 (C program structure), pages
+  28-30 (basic data types and format specifiers %d, %f, %s), pages
+  33-34 (printf output), and pages 38-39 (arithmetic operators).
+
+Solution Provenance (source_status=generated):
+- No practical-journal reference code was provided for Experiment 1.1.
+- The reference solution (reference.c) was authored for LabCheck using
+  standard C11 constructs at the introductory Module 1 teaching level
+  (variables, arithmetic, and printf formatting).
+
+Engineering Assumptions (LabCheck Contract, Not Faculty Instructions):
+- Fixed demonstration data vs stdin form: Approved I/O contract
+  EXP01-Q01 (LabCheck_Challenge_IO_Contracts_v0.1.1.md) treats the
+  syllabus example ("print student details in the following format")
+  with empty stdin and fixed student values rather than inventing an
+  interactive input form.
+- Percentage denominator (4 subjects x 100 = 400): The syllabus does
+  not print maximum marks per subject; 342 / 4.0 = 85.5 confirms the
+  percentage is computed out of 400.
+- Separator dash count and comparator: Standardized to 60 '-' hyphens
+  with comparator=norm_ws so horizontal column padding may vary while
+  all labels, values, and 9 line boundaries must match.
+
+Preserved Syllabus Wording / Quirks:
+- The syllabus text prints "symantics" and "Roll No: 21". These are
+  preserved verbatim in the Official question section of problem.txt.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=1/1, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

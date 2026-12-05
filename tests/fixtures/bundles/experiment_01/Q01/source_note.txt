@@ -1,0 +1,1 @@
+Fixture source note for M1 loader test.

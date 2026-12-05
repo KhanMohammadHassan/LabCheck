@@ -1,0 +1,53 @@
+# Compile Error & Failed Attempt Result Screens (80x24, EXP04-Q02)
+
+--- Compile Error Result (UTF-8 Single Quotes Sanitized) ---
+ Attempt Result - [EXP04-Q02] Prime Number Check           [[ COMPILE_ERROR ]]
+ +- TEST PASS METER -------------------+- SCORE METER ------------------------+
+ | PASS [....:....:....:...]  0/8      | SCORE [....:....:....:...]  0.00/10  |
+ +-------------------------------------+--------------------------------------+
+ Status: COMPILE_ERROR | Passed: 0/8 | Marks: 0.00 / 10 | Warnings: No
+ Summary: Compilation failed (0/8 tests run)
+
+ +--[ Compiler Diagnostics ]--------------------------------------------------+
+ /tmp/labcheck_cap_vh6gh8il/user_data/submissions/EXP04-Q02.c: In function
+ 'main':
+ /tmp/labcheck_cap_vh6gh8il/user_data/submissions/EXP04-Q02.c:1:18: error:
+ 'broken_syntax_token' undeclared (first use in this function)
+     1 | int main(void) { broken_syntax_token }
+       |                  ^~~~~~~~~~~~~~~~~~~
+ /tmp/labcheck_cap_vh6gh8il/user_data/submissions/EXP04-Q02.c:1:18: note: each
+ undeclared identifier is reported only once for each function it appears in
+ /tmp/labcheck_cap_vh6gh8il/user_data/submissions/EXP04-Q02.c:1:37: error:
+ expected ';' before '}' token
+     1 | int main(void) { broken_syntax_token }
+       |                                     ^~
+       |                                     ;
+
+ No tests executed because compilation failed.
+ [Up/Down/Pg] Scroll  [b] Question  [l] Challenge List  [q] Quit
+
+--- Failed Attempt Result (Runtime Error SIGABRT) ---
+ Attempt Result - [EXP04-Q02] Prime Number Check                  [[ FAILED ]]
+ +- TEST PASS METER -------------------+- SCORE METER ------------------------+
+ | PASS [....:....:....:...]  0/8      | SCORE [....:....:....:...]  0.00/10  |
+ +-------------------------------------+--------------------------------------+
+ Status: FAILED | Passed: 0/8 | Marks: 0.00 / 10 | Warnings: No
+ Summary: FAILED (0/8 tests passed, 0.00/10 marks)
+
+ +--[ Per-Test Results ]------------------------------------------------------+
+ Test 01: RUNTIME_ERROR        (exit=-1, sig=6, 6 ms) - Terminated by signal 6
+ Test 02: RUNTIME_ERROR        (exit=-1, sig=6, 6 ms) - Terminated by signal 6
+ Test 03: RUNTIME_ERROR        (exit=-1, sig=6, 6 ms) - Terminated by signal 6
+ Test 04: RUNTIME_ERROR        (exit=-1, sig=6, 6 ms) - Terminated by signal 6
+ Test 05: RUNTIME_ERROR        (exit=-1, sig=6, 6 ms) - Terminated by signal 6
+ Test 06: RUNTIME_ERROR        (exit=-1, sig=6, 6 ms) - Terminated by signal 6
+ Test 07: RUNTIME_ERROR        (exit=-1, sig=6, 6 ms) - Terminated by signal 6
+ Test 08: RUNTIME_ERROR        (exit=-1, sig=6, 6 ms) - Terminated by signal 6
+
+
+
+
+
+
+
+ [Up/Down/Pg] Scroll  [b] Question  [l] Challenge List  [q] Quit

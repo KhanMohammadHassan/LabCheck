@@ -1,0 +1,58 @@
+Official question
+-----------------
+Source: FY_Syllabus_Autonomy Sem-I_C_Programming.pdf, PDF page 7
+(printed page 34), Experiment 8 (LO3):
+
+Registration form should contain information in uppercase only but user
+tends to do mistakes by inputting data in lowercase Kindly help them
+with your programming solution.
+
+LabCheck task
+-------------
+(LabCheck wording, derived from Approved I/O Contract EXP08-Q01 and
+supplied practical code C_Programming_Experiments.pdf page 8)
+Write a C program that safely reads three lines from stdin (name,
+address, city) using fgets(), strips line endings, converts lowercase
+ASCII letters 'a'-'z' to uppercase 'A'-'Z' while preserving spaces,
+digits, and punctuation, and prints the four labelled lines below.
+
+Concepts practised
+------------------
+- Character arrays (strings) and null-terminated string traversal
+- Bounded line input with fgets() instead of unsafe gets()
+- ASCII character-case conversion ('a'..'z' to 'A'..'Z')
+
+Input format
+------------
+Three lines on stdin (spaces allowed in every field):
+  <name>
+  <address>
+  <city>
+
+Constraints
+-----------
+- Each input line is non-empty printable ASCII with length at most 100
+  characters (excluding newline).
+- Do not use gets() (removed from C11).
+- Leave digits, spaces, punctuation, and existing uppercase letters
+  unchanged.
+- Print no input prompts.
+
+Output format
+-------------
+Print exactly 4 lines:
+REGISTRATION DETAILS (IN UPPERCASE)
+Name: <NAME>
+Address: <ADDRESS>
+City: <CITY>
+
+Evaluated using norm_ws (line-preserving).
+
+Sample
+------
+See samples/01.in and samples/01.out.
+
+Marks
+-----
+10 LabCheck practice marks (5 equal-weight test cases). This is a
+LabCheck practice allocation, not a college internal-assessment mark.

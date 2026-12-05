@@ -1,0 +1,44 @@
+Source and Provenance Note — EXP03-Q03 (Experiment 3, Question 3.3)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 6 (printed page 33), Experiment 3, Question 3.3,
+  mapped to Lab Outcome LO2.
+
+Supplied Practical Journal Reference:
+- None. sources materials/C_Programming_Experiments.pdf contains no
+  supplied code for Experiment 3.3.
+
+Lecture Slide Reference:
+- File: 2. Control Structures.pdf
+- Verified sections used: pages 28-30 (switch statement) and pages
+  2-5 (if / if-else conditions).
+
+Solution Provenance (source_status=generated):
+- No practical-journal reference solution exists for Experiment 3.3.
+- The reference solution (reference.c) uses switch (class_code) with
+  simple conditional checks per class, at the Module 2 taught level.
+
+Engineering Assumptions & Known Ambiguities (LabCheck Contract):
+- Numeric class_code encoding: Syllabus names "first class", "second
+  class", and "third class" without defining numeric codes. Approved
+  I/O Contract EXP03-Q03 encodes them as 1, 2, and 3.
+- Unstated zero-failure case for Third Class: For First and Second
+  Class, 5 * 0 = 0 and 4 * 0 = 0; for Third Class, the syllabus specifies
+  "> 1 -> 0" and "== 1 -> 5" while omitting failed == 0. Per Approved
+  I/O Contract EXP03-Q03, zero failures yields 0 grace marks for all
+  classes (explicit LabCheck default, not faculty clarification).
+
+Preserved Syllabus Wording / Quirks:
+- Original typos/wording ("Write a program which to find...", "number
+  of failed subjects he has failed in.", omitted final period) are
+  preserved verbatim in the Official question section of problem.txt.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=12/12, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

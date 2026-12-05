@@ -1,0 +1,49 @@
+Source and Provenance Note — EXP02-Q01 (Experiment 2, Question 2.1)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 5 (printed page 32), Experiment 2, Question 2.1,
+  mapped to Lab Outcome LO2.
+
+Supplied Practical Journal Reference:
+- None. sources materials/C_Programming_Experiments.pdf contains no
+  supplied code for Experiment 2.1.
+
+Lecture Slide Reference:
+- File: 2. Control Structures.pdf
+- Verified sections used: pages 2-4 (if / if-else statements).
+- File: 1. Introduction to C Prog..pdf
+- Verified sections used: pages 39-44 (relational & logical operators).
+
+Solution Provenance (source_status=generated):
+- No practical-journal solution was supplied for Experiment 2.1.
+- The reference solution (reference.c) was authored for LabCheck using
+  double precision inputs and a single if-else with relational and
+  logical AND (&&) conditions at the taught control-structures level.
+- Using double instead of float ensures inputs "5.8" and "6.0" match
+  the C floating-point literals 5.8 and 6.0 cleanly.
+
+Engineering Assumptions (LabCheck Contract, Not Faculty Instructions):
+- Binary integer flag encoding: The syllabus states the education and
+  job criteria as English text without defining input types. Approved
+  I/O Contract EXP02-Q01 encodes them as integers 1 (yes) and 0 (no)
+  so automated tests are unambiguous.
+- Inclusive bounds: "between 5.8ft to 6 ft" and "between 65kg to
+  75kg" are interpreted inclusively ([5.8, 6.0] and [65, 75]) per
+  Approved I/O Contract EXP02-Q01.
+- Output strings are fixed to exact "Eligible" or "Not Eligible" with
+  no input prompts.
+
+Preserved Syllabus Wording / Quirks:
+- The syllabus heading reads "Solved following problem..." and uses
+  minor spacing/capitalization variations; preserved verbatim in the
+  Official question section of problem.txt.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=9/9, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).

@@ -1,0 +1,39 @@
+Source and Provenance Note — EXP02-Q03 (Experiment 2, Question 2.3)
+====================================================================
+
+Official Syllabus Reference:
+- File: sources materials/FY_Syllabus_Autonomy Sem-I_C_Programming.pdf
+- Location: PDF page 5 (printed page 32), Experiment 2, Question 2.3,
+  mapped to Lab Outcome LO2.
+
+Supplied Practical Journal Reference:
+- None. sources materials/C_Programming_Experiments.pdf contains no
+  supplied code for Experiment 2.3.
+
+Lecture Slide Reference:
+- File: 2. Control Structures.pdf
+- Verified sections used: pages 14-18 (while loops), pages 2-4
+  (if conditions), and page 25 (break statement).
+
+Solution Provenance (source_status=generated):
+- No practical-journal reference solution exists for Experiment 2.3.
+- The reference solution (reference.c) was authored for LabCheck using
+  a while loop implementing the classical 21-matchstick complement
+  strategy (comp_pick = 5 - player_pick).
+
+Engineering Assumptions (LabCheck Contract, Not Faculty Instructions):
+- Deterministic turn script vs interactive prompt loop: The syllabus
+  describes an interactive game between computer and user. To keep
+  evaluation deterministic, Approved I/O Contract EXP02-Q03 reads 5
+  valid whitespace-separated player moves from stdin, prints no input
+  prompts, and outputs exact labelled turn status lines.
+- Valid pick guarantee: Contract assumes legal moves p1..p4 in 1..4
+  and p5 = 1; invalid-pick rejection is outside the test contract.
+
+Validation Results:
+- Environment: Ubuntu 26.04.1 LTS (aarch64), GNU GCC 15.2.0, glibc 2.43.
+- Compiler Profile: -std=c11 -Wall -Wextra -pedantic -O0 -g
+  -fstack-protector-strong -lm (0 warnings).
+- Verification: ./build/verify_challenges -> compile=PASS,
+  tests=4/4, status=ACCEPTED (samples/01 also verified).
+- Status: approved (Phase 4 Batch 1).
