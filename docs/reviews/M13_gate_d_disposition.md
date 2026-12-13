@@ -105,3 +105,18 @@ Merged M14 entry order: Gate B2 proof (B3 stress + transaction audit +
 the three small D2 add-ons) → M14-A generalization/differential parity →
 M14-B EXP12/artifact → M14-C admin/security/XSS/traceability/Playwright →
 M14-D load/recovery/backup-restore → re-review release candidate → M15.
+
+## Gate B2 outcome (2026-12-13, implemented)
+
+B3 proof **passed**: single-loop concurrent stress (5 users × draft
+version chains + 6 racing submits) — zero sqlite errors/5xx, contiguous
+per-user `attempt_no`, no lost drafts, restart persistence
+(`portal/tests/test_gate_b2_concurrency.py`, pytest 5/5). Dup-key
+rejection now also applies to execd's Stage-1 parse; run-mode meta
+bounds confirmed enforced; dual-stream flood on EXP03-Q03 (12 tests)
+classifies `OUTPUT_LIMIT_EXCEEDED` per test (grade `FAILED`, never
+`INFRA_ERROR`, Stage-1 ≈2.07 MiB < cap); docker-kill mid-job recovers
+cleanly with broker alive and no leftovers. Evidence:
+`docs/reports/2026-12-13_gate_b2.md`. Remaining carried items: F1
+compiler-descendant tree proof, F2 execveat + malicious-artifact tests,
+F5/F7 suites, F9 NPROC isolation — all M14-assigned above.

@@ -472,7 +472,14 @@ def execute_job(req: dict) -> dict:
         if len(proc.stdout) > STAGE1_JSON_CAP:
             return {"ok": False, "job_id": job_id, "error": "execution output too large"}
         try:
-            worker_json = json.loads(proc.stdout.decode("utf-8"))
+            # Same strictness as the client path (Gate D2/B4 add-on): the
+            # Stage-1 producer is inside the untrusted container, so its
+            # JSON must also reject duplicate keys / nonstandard constants.
+            worker_json = json.loads(
+                proc.stdout.decode("utf-8"),
+                object_pairs_hook=_object_no_duplicates,
+                parse_constant=_reject_nonstandard_constant,
+            )
         except (ValueError, UnicodeDecodeError):
             return {"ok": False, "job_id": job_id, "error": "execution worker failed"}
         if not validate_stage1(worker_json, req):

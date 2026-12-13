@@ -13,7 +13,7 @@
 | **M11** | `portal/` foundation, `build/labcheck_eval_worker`, Slice 1 (`EXP01-Q01`, `EXP04-Q02`) | **Implemented (Gate B Packet Ready)** | `build/labcheck_eval_worker` passes `21/21` (`112/112`) parity + negative tests; Slice 1 `pytest` passes (`3/3`); Gate B review packet at `docs/reviews/M11_slice1_review_request.md` (browser automation blocked in headless VM session). |
 | **M12** | Full auth, invites, CSRF, SQLite persistence, CodeMirror 6 workspace | **In Progress (with Slice 1)** | Built into Slice 1 foundation. |
 | **M13** | `gVisor/runsc` Hyper-V verification, `labcheck-execd` broker, hostile-code tests | **Gate D2 accepted — BLOCK lifted for M14 (execution still disabled)** | D2 re-review 2026-12-13: Gemini APPROVE WITH CONDITIONS (B1/B2/B4/B5/B6 closed; B3 = Gate B2 proof first in M14), ChatGPT APPROVE WITH CONDITIONS (F3/F4 closed; F1 descendant-tree + F2 execveat checks, new F9 NPROC-isolation proof assigned to M14). Hostile 42/42, parity 21/21. Records: `docs/reviews/M13_gate_d2_*_rereview.md`. |
-| **M14** | Generalize all 21 challenges, `EXP12-Q01` artifacts, admin console, load tests | **Pending (Gate E)** | — |
+| **M14** | Generalize all 21 challenges, `EXP12-Q01` artifacts, admin console, load tests | **In progress — Gate B2 proof passed (2026-12-13)** | Concurrent draft/submit stress (zero sqlite errors, contiguous attempt_no), dup-key Stage-1 parse reject, dual-stream flood classification, sentry-death recovery all verified. Evidence: `docs/reports/2026-12-13_gate_b2.md`. Next: M14-A differential parity + all-21 web generalization. |
 | **M15** | HTTPS, Cloudflare Tunnel/ingress, backups, invite cohort, release | **Pending (Gate F)** | Requires owner sign-off. |
 
 ## Known Open Items / Blockers

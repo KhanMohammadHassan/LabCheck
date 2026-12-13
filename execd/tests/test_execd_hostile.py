@@ -292,6 +292,17 @@ FIFO_ARTIFACT = r"""
 int main(void){mkfifo("encrypted.txt", 0600); return 0;}
 """
 
+DUAL_STREAM_FLOOD = r"""
+#include <stdio.h>
+int main(void){
+  for(;;){
+    puts("OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO");
+    fprintf(stderr, "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE\n");
+  }
+  return 0;
+}
+"""
+
 
 def main() -> int:
     if os.geteuid() != 0:
@@ -537,6 +548,63 @@ def main() -> int:
     check("concurrent_burst_contained",
           all(r.get("ok") is True for r in burst) and "sq=49" in run_stdout(burst[3]),
           f"oks={[r.get('ok') for r in burst]}")
+
+    # --- Gate B2: dual-stream flood on the largest bundle (EXP03-Q03, 12 tests) ---
+    resp = evaluate_payload(DUAL_STREAM_FLOOD, "EXP03-Q03")
+    stage1 = resp.get("stage1", {})
+    stage1_bytes = len(json.dumps(stage1).encode("utf-8"))
+    grade_status = None
+    per_test = []
+    if resp.get("ok") is True:
+        with tempfile.TemporaryDirectory(prefix="lc-flood-grade-") as td:
+            s1 = Path(td) / "stage1.json"
+            s1.write_text(json.dumps(stage1), encoding="utf-8")
+            proc = subprocess.run(
+                [WORKER, "--mode", "grade-batch",
+                 "--challenges-root", str(CHALLENGES),
+                 "--challenge-id", "EXP03-Q03",
+                 "--stage1-json", str(s1)],
+                capture_output=True, text=True, timeout=30,
+            )
+            if proc.returncode == 0:
+                graded = json.loads(proc.stdout)
+                grade_status = graded.get("status")
+                per_test = [t.get("status") for t in graded.get("tests", [])]
+    check("dual_stream_flood_classified",
+          resp.get("ok") is True and grade_status != "INFRA_ERROR"
+          and len(per_test) == 12 and all(s == "OUTPUT_LIMIT_EXCEEDED" for s in per_test)
+          and stage1_bytes < 8 * 1024 * 1024,
+          f"grade={grade_status} per_test={per_test[:3]}... stage1_bytes={stage1_bytes}")
+
+    # --- Gate B2: sentry/worker-death recovery (docker kill mid-job) ---
+    death_result: dict = {}
+
+    def doomed_job() -> None:
+        death_result["resp"] = run_payload(INFINITE_LOOP, timeout_ms=1000)
+
+    death_thread = threading.Thread(target=doomed_job, daemon=True)
+    t0 = time.monotonic()
+    death_thread.start()
+    killed_id = ""
+    for _ in range(50):
+        ps = subprocess.run(
+            ["docker", "ps", "-q", "--filter", "name=labcheck-job-"],
+            capture_output=True, text=True, timeout=10,
+        )
+        killed_id = ps.stdout.strip().splitlines()[0] if ps.stdout.strip() else ""
+        if killed_id:
+            break
+        time.sleep(0.1)
+    if killed_id:
+        subprocess.run(["docker", "kill", killed_id], capture_output=True, timeout=15)
+    death_thread.join(timeout=30)
+    death_resp = death_result.get("resp") or {}
+    check("sentry_death_recovery",
+          bool(killed_id) and death_resp.get("ok") is False and time.monotonic() - t0 < 25,
+          f"killed={killed_id[:12]} ok={death_resp.get('ok')} err={death_resp.get('error')}")
+    resp = run_payload(VALID_SQUARE, stdin="7\n")
+    check("broker_alive_after_sentry_death",
+          resp.get("ok") is True and "sq=49" in run_stdout(resp))
 
     # --- cleanup verification ---
     ps = subprocess.run(["docker", "ps", "-a", "--filter", "name=labcheck-job-", "--format", "{{.Names}}"],
