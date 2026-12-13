@@ -234,3 +234,20 @@ session: all services autostarted unaided, socket perms correct,
 live submit ACCEPTED (toggled for check), execution OFF after.
 Sent for final sign-off in both chats; tunnel creation itself needs
 the owner's Cloudflare account/domain (Access-first per both reviewers).
+
+## M15-B Step-1 sign-off outcome (2026-12-13)
+
+Both reviewers **APPROVE Step 1** (records: `M15B_signoff_chatgpt.md`,
+`M15B_signoff_gemini.md`): create Cloudflare Access FIRST (self-hosted,
+owner-email-only, default-deny, MFA, short session), then tunnel route
+to `http://127.0.0.1:80` with Protect-with-Access/JWT validation,
+`COOKIE_SECURE=true`, execution STILL DISABLED. ChatGPT notes the
+unauthenticated-browser test expects a 302 to Access login (pass),
+not necessarily 401. Gemini holds pilot execution until 4 pre-pilot
+proofs: live two-IP rate-limit separation through the tunnel, strict
+CSP already in place (script-src), 409 same-user lock (done pre-tunnel),
+HTTPS ingress checks (Secure cookie, paused 503s, Playwright over
+https) + cloudflared restart persistence + Access permanently on
+/admin* during pilot. Tunnel creation requires the owner's Cloudflare
+account/domain and an interactive `cloudflared login` authorization —
+the one remaining owner-action step before execution enable.
