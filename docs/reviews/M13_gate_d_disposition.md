@@ -198,3 +198,20 @@ guardrails, execution disabled, then the seven staging checks bringing
 the verification packet back for M15-B sign-off. Full-stack load and
 admin/filter/Load-Code browser verification move into M15-A staging
 (per both reviewers) rather than blocking it.
+
+## M15-A outcome (2026-12-13, deployed privately)
+
+Deployed per merged guardrails: skeleton preserved (backup copy +
+moved-aside dir), versioned release + `current`, DB in
+`/var/lib/labcheck-portal`, env in `/etc/labcheck/portal.env`
+(exec-locked `execd`), hardened unit (`--workers 1`, ProtectSystem=strict),
+nginx timeouts/headers/CSP-interim. Staging verification ALL PASS on the
+live stack (`portal/e2e/verify_staging.py`): kill-switch OFF by DB
+default, real sandbox submits ACCEPTED only while toggled for the test
+and OFF again after, same-user concurrency serialized, restart
+persistence, least-privilege (no sudo/docker). Rollback drill executed
+(skeleton restored healthy → redeployed). Browser smoke through nginx
+confirmed prod-DB draft restore. **Execution remains disabled; no tunnel.**
+Evidence: `docs/reports/2026-12-13_m15a.md`. Remaining M15-B staging
+packet items 1–6 (Gemini) are tracked there — next step is that packet,
+then Access-first tunnel + pilot.
