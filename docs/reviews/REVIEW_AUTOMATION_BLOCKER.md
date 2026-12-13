@@ -24,3 +24,15 @@ and the Gate D evidence report to the existing ChatGPT/Gemini chats via an
 authenticated browser session, record verdicts + dispositions here, and
 resolve blocking findings before enabling portal execution in production.
 No review is claimed as completed by anything in this update.
+
+## Update 2026-12-13 (reviews obtained)
+
+Both reviews were completed 2026-12-13 via the owner's logged-in Chrome
+(browse extension) in the existing chats: ChatGPT `Lab Check Monitization
+Future Modules` (APPROVE WITH CONDITIONS) and Gemini `LabCheck Technicle LLM`
+(BLOCK, B1–B6). Records: `M13_gate_d_chatgpt_review.md`,
+`M13_gate_d_gemini_review.md`; merged disposition + gated plan:
+`M13_gate_d_disposition.md`. Headline blockers: compiler-as-root hidden-input
+exfiltration (empirically reproduced), setsid/thread supervision escapes,
+broker schema/cap alignment. Next gate is D2 hardening + re-review before
+any public execution; portal production execution remains disabled.

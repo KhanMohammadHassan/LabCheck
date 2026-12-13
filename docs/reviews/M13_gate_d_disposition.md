@@ -1,0 +1,81 @@
+# Gate B/C/D Review Disposition & Plan
+
+**Date:** 2026-12-13 · **Commit reviewed:** `b8d86a4` · **Packet:** `M13_gate_d_review_request.md`
+**Reviews:** ChatGPT `M13_gate_d_chatgpt_review.md` (**APPROVE WITH CONDITIONS**);
+Gemini `M13_gate_d_gemini_review.md` (**BLOCK**, B1–B6). Both obtained via the
+owner's logged-in Chrome in the existing chats. Where they overlap, the
+stricter reading wins. **Production execution remains disabled** until
+Gate D2 exits and re-review passes (Gemini BLOCK governs over ChatGPT
+"proceed M14" — M14 product work may proceed in parallel, public execution may not).
+
+## Verification performed before disposition (evidence over claims)
+
+- **B1 reproduced live:** evaluate-mode source `#include "/job/inputs/03.in"`
+  (EXP02-Q01, content `6.0 75 1 1`) → compile diagnostics contained the
+  hidden input verbatim. Compiler-as-root exfiltration is real today.
+- **B2 setsid reproduced live:** marker created on test 1 was seen by tests
+  2–8 (`SURVIVOR_MARKER_SEEN` ×7) via `/dev/shm` + setsid survivor.
+- **B2 thread bomb:** contained by deadline kill this run (`timed_out`,
+  signal 9, broker alive) — supervision blindness is real by code reading
+  (`/proc/<pid>/status` is per-TGID; Threads field not summed), crash is race-dependent.
+- **B3 partially rejected:** `get_db` (main.py) creates a **per-request**
+  connection (yield + close); submit allocates `attempt_no` in a short
+  `BEGIN IMMEDIATE` **after** the awaited grading call (main.py submit
+  handler) — exactly Gemini's prescribed flow. No global shared connection.
+  Residual: `check_same_thread=False` remains (needed: sync dependency
+  threadpool vs event-loop use of the per-request conn) → proof by stress test.
+- **B6 bool check already present:** `_require_int` rejects `bool` before
+  `int`. Duplicate-key/NaN acceptance is real (default `json.loads`).
+- **F4 swap already explicit:** `--memory-swap=512m` is in execd argv
+  (packet summary omitted it); tmpfs sizes are set, `nr_inodes` is not.
+- **F6 artifact capture** already does parent lstat-walk + final
+  `lstat` + `open(O_NOFOLLOW)` + `fstat` dev/ino match at `output_limit`
+  bound; FIFO is rejected pre-open (non-blocking). Dirfd walk is the remaining hardening.
+
+Probe script: `execd/tests/probes_b1_b2.py` (pre-fix reproduction; rerun after D2 must show leak absent / no survivor).
+
+## Disposition by finding
+
+| ID | Finding (source) | Sev | Disposition | Required action → gate |
+|---|---|---|---|---|
+| B1/F1 | GCC as container-root + caps reads `/job/inputs/*` (#include/.incbin leak, verified) | Critical | **Accept** | D2: compiler uid/gid **10002**, zero caps, prctl NO_NEW_PRIVS, clean env; copy source to `/work/compile` (0700 10002); worker lstat-verifies output → root-owned `/work/bin` (0755) binary 0555; delete compile dir before tests. Tests: include/incbin probes leak 0 bytes, `/dev/zero` clean fail, gcc `/proc/self/status` Uid 10002 CapEff 0. |
+| B2/F8 | Thread-bomb supervision blindness + setsid cross-test survivors (verified) | High | **Accept** | D2: sum `Threads:` in supervisor, poll 1–2 ms, pids-limit 512; **unconditional UID-10001 reap after every test** (helper drops to 10001, `kill(-1,SIGKILL)`, verify zero `/proc` 10001 tasks before next test; reap before artifact capture); concurrent hostile×3+benign test. Seccomp fork-block deferred (glibc clone users; revisit if races persist). |
+| B3/F11 | SQLite shared-conn hazard as stated | High | **Partially rejected** (per-request conn + post-await tx verified) | Gate B2: 20-request concurrent draft/submit stress test must show 0 SQLite errors, contiguous attempt_no; fix only on failure. Document thread-affinity rationale for `check_same_thread=False`. |
+| B4/F7 | grade-batch parser surface + 8/16 MiB cap mismatch at 1 MiB limits | High | **Accept** | D2: execd caps `output_limit ≤128 KiB`, artifact ≤64 KiB, invariant `tests*(2+artifacts)*max*4/3+256KiB ≤ caps`; Python-side Stage-1 schema/Base64 validation in execd before forwarding; C parser depth/ERANGE/dup-key bounds; ASAN+UBSan fuzz suite (malformed payloads, 0 sanitizer hits); all-tests-flood classification test. |
+| B5 | `/dev/shm` writable stash, env denylist, binary dir ownership | Med-High | **Accept** (work-dir per-test deletion already in process_runner; binary dir becomes root-owned under B1 fix) | D2: `--tmpfs /dev/shm:ro,noexec,nosuid,nodev` (size per live test), `execve` env **allowlist** (PATH/HOME/TMPDIR/LANG/LC_ALL) for dropped processes, hostile shm/unlink/environ probes. |
+| B6 | Broker schema: dup keys, NaN, NUL, artifact regex, client limits, slow-loris | Med-High | **Accept**, except bool-int already handled (cite `_require_int`) | D2: `object_pairs_hook` dup-reject + `parse_constant` reject; `\x00` reject; flat artifact regex `^[A-Za-z0-9._-]{1,64}$`; authoritative limits/artifacts loaded by execd from `meta.cfg` (client values rejected on mismatch); read timeout 5 s/write 10 s; connection cap 16 acquired at handler start; exec semaphore after validation (already), acquire timeout 30 s. Socket-fuzz + slow-loris tests. |
+| F2 | Stage-2 no-execution proof missing | High | **Accept** (evidence) | D2: call-graph audit note + `strace -f -e execve` run of grade-batch showing zero student-binary execs; malicious-artifact-as-data test; keep in CI evidence. |
+| F3/O2 | Cap-drop proof incomplete (CapEff only) | High/Low-Med | **Accept** | D2: record Uid/Gid/Groups/CapInh/Prm/Eff/Bnd/Amb/NoNewPrivs/Seccomp for gcc **and** student probes; `getresuid/getresgid` verify all-equal; `PR_CAP_AMBIENT_CLEAR_ALL` + `PR_SET_NO_NEW_PRIVS`; setuid(0)/setuid-binary attempts must fail. |
+| F4 | Resource boundary explicitness (swap/tmpfs inodes) | High | **Partially satisfied** (swap+size already set) | D2: add `nr_inodes` to tmpfs mounts; evidence via `docker inspect` + cgroup reads; tmpfs-fill/file-count probes. |
+| F5 | Differential grading parity (negative cases) | High | **Accept** | M14-A/Gate E: fixture suite (wrong answer, whitespace, float in/out tolerance, compile warn/error, signal, timeout, overflow, NUL/invalid-UTF8, artifact missing/wrong/oversized, SIGXFSZ) old-evaluator vs web pipeline; machine-readable report; infra_error never recorded as student failure. |
+| F6 | EXP12 artifact race-safe open + FIFO/trailing-NL tests | High | **Partially satisfied** (see verification above) | D2/M14-B: dirfd+openat walk hardening (after B2 reap ordering), FIFO/dir/oversized/trailing-newline matrix tests. |
+| F9 | Traceability matrix + Playwright E2E (4 tests insufficient) | High | **Accept** | M14: PRODUCT_SPEC criterion→component→test matrix; Playwright journeys (invite→login→dashboard→workspace→run→submit→history→admin) run from dev machine against tunnel; backend tests stay smoke. |
+| F10 | XSS-safe rendering proof | High | **Accept** | M14-C: audit all rendering paths (diagnostics/stdout/stderr/artifact/titles/names/audit metadata) for textContent/escaping; payload tests (`<script>`, handlers, SVG) in student+admin views with browser assertions. |
+| F12 | Admin boundary tests | High | **Accept** | M14-C: /api/admin/* role matrix, invite lifecycle, disable+revoke, kill-switch persistence across restart, audit records, export excludes hashes/tokens. |
+| F13 | Beginner usability acceptance | Medium | **Accept** | M14 quality gate: 1024px + 375px checks, keyboard/focus/labels/error announcements; plain-language failure explanations verified. |
+| O1 | Narrow/remove CAP_DAC_OVERRIDE | Medium | **Accept to evaluate in D2** | Try chown-back-to-root post-reap + artifact chown-before-read, drop DAC_OVERRIDE (fallback CAP_DAC_READ_SEARCH); EXP12 + hostile must stay green. |
+| O3 | Worker memory buffering | Low | **Accept via B4** | Bounded by B4 caps; flood RSS spot-check in D2 evidence. |
+
+## Merged plan & gates
+
+1. **Gate D2 — Sandbox & broker hardening (lifts Gemini BLOCK; ChatGPT F1–F4, F6–F8).**
+   B1 compiler isolation, B2 reap+thread counting, B4 caps/parser/ASAN,
+   B5 shm/env, B6 schema/timeouts/meta-limits, F2 no-exec proof, F3 cap
+   records, F4 inspect evidence, F6 dirfd hardening.
+   Exit: 53/53 + 21/21 + pytest green; hostile suite expanded (include/
+   incbin leak=0, thread bomb, setsid survivor=0, shm write fail,
+   concurrent burst, slow-loris, schema fuzz) 100% via real socket;
+   ASAN/UBSan fuzz clean; zero leftovers. **Then re-review diff+logs in both chats.**
+2. **Gate B2 — DB/concurrency proof (F10/F11/B3-residual).**
+   20-request concurrent stress; XSS payload tests; fix only on failure.
+3. **M14-A** Generalize all 21 via web E2E + differential parity report (F5, Gate E).
+   **M14-B** EXP12 complete + artifact matrix (F6).
+   **M14-C** Admin/RBAC/audit/kill-switch/isolation/XSS complete (F10–F12) + traceability matrix & Playwright (F9).
+   **M14-D** Load (staged 10→25→50 readers, exec 1→2→3, record p50/p95/p99),
+   backup/restore drill, recovery — capacity claims only from measurements (F13 usability checks here).
+4. **M15-A** Deterministic portal deployment to `/opt` (`LABCHECK_EXEC_MODE=execd`),
+   systemd hardening, rollback drill. **M15-B** HTTPS/Cloudflare, `COOKIE_SECURE=true`,
+   headers/rate-limits, origin-exposure proof. **M15-C** Invite-only pilot
+   cohort (5–10) with monitoring + emergency kill-switch; owner sign-off to widen.
+
+Until D2 exit + re-review: `LABCHECK_EXEC_MODE` stays `disabled`, no public ingress.
