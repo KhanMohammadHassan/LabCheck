@@ -154,3 +154,17 @@ favicon). Evidence: `docs/reports/2026-12-13_m14c.md`,
 `docs/TRACEABILITY.md`. Remaining carried: F7 boundary-matrix
 completion (partially covered), M14-D load/backup/restore, then
 release-candidate re-review. Execution remains disabled.
+
+## M14-D outcome (2026-12-13, implemented)
+
+Staged load measured (`execd/tests/load_m14d.py`): readers@50 p95
+283 ms zero errors; editors@50 zero errors with SQLite single-writer
+tail (p95 665 ms at artificial peak); execd 3-way sandbox submits
+p50 415 ms and 10-burst drains in 1.5 s, zero errors/leftovers;
+memory stable, no swap growth. Backup→restore drill verified
+(integrity ok, counts identical through a fresh app instance);
+broker restart recovery verified (socket recreated, parity 21/21
+post-restart). Evidence: `docs/reports/2026-12-13_m14d.md`.
+M14 is functionally complete pending release-candidate re-review
+in both chats; F7 remainder + traceability partials are tracked
+in `docs/TRACEABILITY.md` for M15.
