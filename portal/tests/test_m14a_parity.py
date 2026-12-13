@@ -231,13 +231,8 @@ def _fixtures() -> list[dict]:
          "source": ref12.replace("fputs(message, f1)", "(fputs(message, f1), fputc('\\n', f1))", 1)},
         {"name": "artifact_oversized", "cid": "EXP12-Q01", "expected": "FAILED",
          "source": '#include <stdio.h>\nint main(void){FILE *f=fopen("encrypted.txt","w"); if(!f) return 1; for(int i=0;i<70000;i++) fputc(\'A\',f); fclose(f); return 0;}\n'},
-        # GCC-version divergence (recorded in the M14-A report): host
-        # GCC 15 treats implicit declarations as errors, sandbox GCC 13
-        # only warns — so this fixture is differential-equality only
-        # (both host paths COMPILE_ERROR), while the in-sandbox artifact
-        # rejection is covered by the hostile suite.
-        {"name": "artifact_symlink", "cid": "EXP12-Q01", "expected": None,
-         "source": '#include <unistd.h>\nint main(void){symlink("/etc/passwd", "encrypted.txt"); return 0;}\n'},
+        {"name": "artifact_symlink", "cid": "EXP12-Q01", "expected": "FAILED",
+         "source": '#define _POSIX_C_SOURCE 200809L\n#include <unistd.h>\nint main(void){symlink("/etc/passwd", "encrypted.txt"); return 0;}\n'},
     ]
 
 

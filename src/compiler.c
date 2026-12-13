@@ -518,11 +518,17 @@ int compiler_compile(const CompileRequest *req, CompileResult *out_result)
         char arg_o0[] = "-O0";
         char arg_g[] = "-g";
         char arg_ssp[] = "-fstack-protector-strong";
+        /* Align GCC-version behavior (M14-B decision): GCC 15 errors on
+         * implicit declarations by default, GCC 13 only warns — without
+         * this flag the same student code compiles in the sandbox but
+         * fails on the host CLI. Explicit -Werror makes both strict. */
+        char arg_werror_implicit[] = "-Werror=implicit-function-declaration";
         char arg_o[] = "-o";
         char arg_lm[] = "-lm";
         char *const argv[] = {
             arg_gcc, arg_std, arg_wall, arg_wextra, arg_pedantic,
-            arg_o0, arg_g, arg_ssp, src_buf, arg_o, out_buf, arg_lm, NULL
+            arg_o0, arg_g, arg_ssp, arg_werror_implicit,
+            src_buf, arg_o, out_buf, arg_lm, NULL
         };
 
         (void)close(err_pipe[0]);

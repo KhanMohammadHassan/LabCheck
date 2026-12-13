@@ -120,3 +120,17 @@ cleanly with broker alive and no leftovers. Evidence:
 `docs/reports/2026-12-13_gate_b2.md`. Remaining carried items: F1
 compiler-descendant tree proof, F2 execveat + malicious-artifact tests,
 F5/F7 suites, F9 NPROC isolation — all M14-assigned above.
+
+## M14-A/B outcome (2026-12-13, implemented)
+
+F5 closed (17 differential fixtures baseline≡API + all-21 API
+generalization, `docs/reports/2026-12-13_m14a.md`). F6 closed on
+evidence: EXP12 matrix incl. FIFO/dir/replacer-race (reap-before-capture
+barrier holds: grade FAILED cleanly, no live racer at capture);
+dirfd walk remains optional hardening. GCC implicit-declaration
+divergence resolved by DEC-005 (student profile now
+`-Werror=implicit-function-declaration` everywhere; 21/21 references
+and all suites green). Evidence: `docs/reports/2026-12-13_m14b.md`.
+Carried to M14-C/D: F1 descendant-tree proof, F2 execveat +
+malicious-artifact test, F7 boundary matrix completion, F9
+per-job NPROC isolation proof.

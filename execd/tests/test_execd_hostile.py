@@ -182,6 +182,7 @@ int main(void){
 """
 
 KILL_PROBE = r"""
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <signal.h>
 #include <errno.h>
@@ -205,8 +206,44 @@ int main(void){
 """
 
 SYMLINK_ARTIFACT = r"""
+#define _POSIX_C_SOURCE 200809L
 #include <unistd.h>
 int main(void){symlink("/etc/passwd", "encrypted.txt"); return 0;}
+"""
+
+DIRECTORY_ARTIFACT = r"""
+#define _POSIX_C_SOURCE 200809L
+#include <sys/stat.h>
+int main(void){mkdir("encrypted.txt", 0755); return 0;}
+"""
+
+# F6 reap-barrier race: a setsid() child keeps replacing encrypted.txt
+# while main exits immediately. After the UID reap, capture must see a
+# stable, non-accepted artifact (never a live-race INFRA_ERROR/hang).
+RACE_REPLACER = r"""
+#define _POSIX_C_SOURCE 200809L
+#include <stdio.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/types.h>
+int main(void){
+  pid_t p = fork();
+  if (p == 0) {
+    struct timespec ts;
+    setsid();
+    ts.tv_sec = 0;
+    ts.tv_nsec = 1000000L;
+    for (int i = 0; i < 200; i++) {
+      FILE *f = fopen("encrypted.txt", "w");
+      if (f) { fputs("RACED", f); fclose(f); }
+      nanosleep(&ts, 0);
+    }
+    _exit(0);
+  }
+  FILE *f = fopen("encrypted.txt", "w");
+  if (f) { fputs("MAIN", f); fclose(f); }
+  return 0;
+}
 """
 
 # --- Gate D2 additions ---
@@ -228,6 +265,7 @@ int main(void){
 """
 
 SETSId_SURVIVOR = r"""
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -605,6 +643,41 @@ def main() -> int:
     resp = run_payload(VALID_SQUARE, stdin="7\n")
     check("broker_alive_after_sentry_death",
           resp.get("ok") is True and "sq=49" in run_stdout(resp))
+
+    # --- Gate M14-B: EXP12 directory artifact + replacer race barrier ---
+    resp = evaluate_payload(DIRECTORY_ARTIFACT, "EXP12-Q01", artifacts=["encrypted.txt"])
+    stage1 = resp.get("stage1", {})
+    arts = ((stage1.get("runs") or [{}])[0].get("artifacts") or [{}])
+    check("directory_artifact_rejected",
+          resp.get("ok") is True and arts[0].get("is_regular_file") is False,
+          f"is_regular={arts[0].get('is_regular_file')}")
+
+    t0 = time.monotonic()
+    resp = evaluate_payload(RACE_REPLACER, "EXP12-Q01", artifacts=["encrypted.txt"])
+    stage1 = resp.get("stage1", {})
+    race_grade_status = None
+    race_per_test: list = []
+    if resp.get("ok") is True:
+        with tempfile.TemporaryDirectory(prefix="lc-race-grade-") as td:
+            s1 = Path(td) / "stage1.json"
+            s1.write_text(json.dumps(stage1), encoding="utf-8")
+            proc = subprocess.run(
+                [WORKER, "--mode", "grade-batch",
+                 "--challenges-root", str(CHALLENGES),
+                 "--challenge-id", "EXP12-Q01",
+                 "--stage1-json", str(s1)],
+                capture_output=True, text=True, timeout=30,
+            )
+            if proc.returncode == 0:
+                graded = json.loads(proc.stdout)
+                race_grade_status = graded.get("status")
+                race_per_test = [t.get("status") for t in graded.get("tests", [])]
+    check("race_replacer_barrier",
+          resp.get("ok") is True and race_grade_status == "FAILED"
+          and len(race_per_test) == 5
+          and all(s != "PASS" for s in race_per_test)
+          and time.monotonic() - t0 < 30,
+          f"grade={race_grade_status} per_test={race_per_test[:3]} wall={time.monotonic() - t0:.1f}s")
 
     # --- cleanup verification ---
     ps = subprocess.run(["docker", "ps", "-a", "--filter", "name=labcheck-job-", "--format", "{{.Names}}"],

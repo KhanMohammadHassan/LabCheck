@@ -36,3 +36,9 @@
   - Worker (`labcheck_eval_worker` as container-root) drops each student process to uid/gid 10001 with `RLIMIT_NPROC=32` and /proc task supervision (>32 tasks → process-group SIGKILL, reported as timeout), because gVisor does not fail `fork()` cleanly at pids exhaustion (sentry death verified live).
   - Sandbox containers drop all capabilities except CAP_CHOWN/CAP_SETUID/CAP_SETGID/CAP_DAC_OVERRIDE/CAP_KILL for the worker's own chown/drop/timeout-kill/cleanup duties (each verified necessary live); student processes hold zero capabilities (verified `CapEff=0`).
   - Retire the ttyd `labcheck-sessionctl` sudoers wildcard path (moved to `/root/labcheck-retired-20261213/` with rollback manifest) in favor of the narrow `labcheck-execd` Unix-socket broker.
+
+## DEC-005: Student Compile Profile — Implicit Declarations Are Errors Everywhere (2026-12-13)
+- **Date:** 2026-12-13
+- **Status:** Accepted & implemented (M14-B; evidence `docs/reports/2026-12-13_m14b.md`)
+- **Decision:** Add `-Werror=implicit-function-declaration` to the student GCC profile in `compiler.c`.
+- **Rationale:** Host GCC 15 errors on implicit declarations by default while sandbox GCC 13 (Ubuntu 24.04) only warns, so identical submissions classified differently via CLI/local-dev vs sandbox (found via EXP12 symlink fixture in M14-A). The explicit flag aligns both environments on the strict behavior; all 21 reference solutions and the 53-test C suite pass unchanged. Alternative (upgrade sandbox image to Ubuntu 26.04/GCC 15) deferred — flag alignment is smaller and version-independent.
