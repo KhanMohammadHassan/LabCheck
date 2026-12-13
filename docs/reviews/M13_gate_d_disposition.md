@@ -168,3 +168,33 @@ post-restart). Evidence: `docs/reports/2026-12-13_m14d.md`.
 M14 is functionally complete pending release-candidate re-review
 in both chats; F7 remainder + traceability partials are tracked
 in `docs/TRACEABILITY.md` for M15.
+
+## Release-candidate re-review outcome (2026-12-13)
+
+- **Gemini: APPROVE WITH CONDITIONS — BLOCK lifted for M15-A private
+  staging** (`M13_gate_d2_gemini_rereview.md`). B1/B2/B4/B5/B6, F1, F2,
+  F9, M14-A/B/C/D closed; B3 closed with one M15-A check (pin
+  `--workers 1`, verify same-user concurrent submits \(\le\)1 active).
+  M15-A guardrails: split code vs writable state
+  (`/var/lib/labcheck-portal/`, `/etc/labcheck/portal.env`),
+  hardened unit (`ProtectSystem=strict`, `ReadWritePaths`, execd locked),
+  fresh prod DB + CLI admin bootstrap. Seven M15-B staging checks
+  (proxy IP/rate-limit integrity, nginx timeouts/caps/headers,
+  same-user concurrency + mixed soak, live Playwright + kill-switch,
+  backup timer + restore drill, full reboot persistence, pilot rule)
+  gate any tunnel.
+- **ChatGPT: APPROVE WITH CONDITIONS** (`M13_gate_d2_chatgpt_rereview.md`).
+  M14 conditional closure (F7 completion, admin/Load-Code/filter browser
+  tests, deployed-stack load, sync-submit recovery proof, COMPILE_ERROR
+  representation, switcher/password-recovery/export dispositions);
+  **M15-A approved with safeguards** (skeleton backup outside deploy dir,
+  releases/ + current symlink + shared state, kill-switch verified
+  across restart without relying on env alone, private SSH only);
+  M15-B not approved (Cloudflare Access **before** tunnel route,
+  execution separately gated on F1–F9 closure evidence).
+
+Merged next step: M15-A private deployment of `734f5b6` under those
+guardrails, execution disabled, then the seven staging checks bringing
+the verification packet back for M15-B sign-off. Full-stack load and
+admin/filter/Load-Code browser verification move into M15-A staging
+(per both reviewers) rather than blocking it.
