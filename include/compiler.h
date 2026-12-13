@@ -5,6 +5,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <sys/types.h>
 
 /* Parameters for compiling one C11 submission or reference solution with GCC. */
 typedef struct {
@@ -12,6 +13,10 @@ typedef struct {
     const char *output_path; /* Borrowed pointer: absolute path for output binary. */
     const char *diag_dir;    /* Borrowed pointer: parent-owned directory for temporary diagnostic capture (optional, may be NULL). */
     int timeout_ms;          /* Wall-clock timeout in ms; <= 0 uses LABCHECK_COMPILE_TIMEOUT_MS. */
+    uid_t run_uid;             /* 0 = compile as caller UID (legacy). Non-zero drops the
+                                  GCC child to this UID after setup (sandbox compiler
+                                  isolation, Gate D2); fail-closed unless caller is root. */
+    gid_t run_gid;             /* Drop target GID; must be non-zero iff run_uid != 0. */
 } CompileRequest;
 
 /* Outcome and captured diagnostics from a GCC compile invocation. */

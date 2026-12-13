@@ -18,9 +18,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Unprivileged drop target for student processes (matches the historical
-# labcheck:local image so --run-as-uid 10001 resolves to a named user).
-RUN useradd --uid 10001 --shell /usr/sbin/nologin --no-create-home student
+# Unprivileged drop targets: student processes (10001) and the GCC
+# compiler child (10002, Gate D2/B1 — GCC parses attacker source and must
+# never run as the privileged worker or with capabilities).
+RUN useradd --uid 10001 --shell /usr/sbin/nologin --no-create-home student \
+    && useradd --uid 10002 --shell /usr/sbin/nologin --no-create-home compiler
 
 WORKDIR /buildsrc
 COPY Makefile ./Makefile

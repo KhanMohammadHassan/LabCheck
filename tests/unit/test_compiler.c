@@ -220,6 +220,8 @@ static int test_valid_compile_and_binary_properties(const char *cwd, const char 
     CompileRequest req;
     CompileResult res;
 
+    memset(&req, 0, sizeof(req));
+
     ASSERT_EQ_INT(0, join_path(src, sizeof(src), cwd, "tests/fixtures/programs/valid_hello.c"));
     ASSERT_EQ_INT(0, join_path(out, sizeof(out), tmp_root, "valid_hello_bin"));
     ASSERT_EQ_INT(0, join_path(diag_dir, sizeof(diag_dir), tmp_root, "diag_valid"));
@@ -262,6 +264,8 @@ static int test_invalid_compile_diagnostics(const char *cwd, const char *tmp_roo
     CompileRequest req;
     CompileResult res;
 
+    memset(&req, 0, sizeof(req));
+
     ASSERT_EQ_INT(0, join_path(src, sizeof(src), cwd, "tests/fixtures/programs/invalid_syntax.c"));
     ASSERT_EQ_INT(0, join_path(out, sizeof(out), tmp_root, "invalid_syntax_bin"));
 
@@ -289,6 +293,8 @@ static int test_warnings_preserved_on_success(const char *cwd, const char *tmp_r
     char out[LABCHECK_PATH_MAX];
     CompileRequest req;
     CompileResult res;
+
+    memset(&req, 0, sizeof(req));
 
     ASSERT_EQ_INT(0, join_path(src, sizeof(src), cwd, "tests/fixtures/programs/warn_unused.c"));
     ASSERT_EQ_INT(0, join_path(out, sizeof(out), tmp_root, "warn_unused_bin"));
@@ -318,6 +324,8 @@ static int test_math_library_linkage(const char *cwd, const char *tmp_root)
     CompileRequest req;
     CompileResult res;
 
+    memset(&req, 0, sizeof(req));
+
     ASSERT_EQ_INT(0, join_path(src, sizeof(src), cwd, "tests/fixtures/programs/math_sqrt.c"));
     ASSERT_EQ_INT(0, join_path(out, sizeof(out), tmp_root, "math_sqrt_bin"));
 
@@ -344,6 +352,8 @@ static int test_paths_with_spaces_and_bad_args(const char *tmp_root)
     FILE *fp;
     CompileRequest req;
     CompileResult res;
+
+    memset(&req, 0, sizeof(req));
 
     ASSERT_EQ_INT(0, join_path(space_dir, sizeof(space_dir), tmp_root, "dir with spaces"));
     ASSERT_EQ_INT(0, mkdir(space_dir, 0700));
@@ -396,6 +406,8 @@ static int test_diagnostic_truncation(const char *tmp_root)
     CompileRequest req;
     CompileResult res;
 
+    memset(&req, 0, sizeof(req));
+
     ASSERT_EQ_INT(0, join_path(src, sizeof(src), tmp_root, "many_errors.c"));
     ASSERT_EQ_INT(0, join_path(out, sizeof(out), tmp_root, "many_errors_bin"));
 
@@ -438,6 +450,8 @@ static int test_timeout_kills_process_group(const char *cwd, const char *tmp_roo
     char new_path[4620];
     CompileRequest req;
     CompileResult res;
+
+    memset(&req, 0, sizeof(req));
     FILE *fp;
     long child_pid_val = 0;
     bool child_dead = false;

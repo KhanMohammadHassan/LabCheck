@@ -20,12 +20,14 @@
 #include <fcntl.h>
 #include <grp.h>
 #include <limits.h>
+#include <linux/capability.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -278,22 +280,74 @@ static int count_tasks_for_uid(uid_t want_uid)
         if (f == NULL) {
             continue;
         }
-        while (fgets(line, sizeof(line), f) != NULL) {
-            if (strncmp(line, "Uid:", 4) == 0) {
-                unsigned int parsed = 0;
-                if (sscanf(line + 4, "%u", &parsed) == 1) {
-                    ruid = (uid_t)parsed;
+        {
+            long threads = 1;
+
+            while (fgets(line, sizeof(line), f) != NULL) {
+                if (strncmp(line, "Uid:", 4) == 0) {
+                    unsigned int parsed = 0;
+                    if (sscanf(line + 4, "%u", &parsed) == 1) {
+                        ruid = (uid_t)parsed;
+                    }
+                } else if (strncmp(line, "Threads:", 8) == 0) {
+                    long parsed_threads = 1;
+                    if (sscanf(line + 8, "%ld", &parsed_threads) == 1 && parsed_threads > 0) {
+                        threads = parsed_threads;
+                    }
                 }
-                break;
             }
-        }
-        (void)fclose(f);
-        if (ruid == want_uid) {
-            count++;
+            (void)fclose(f);
+            if (ruid == want_uid) {
+                count += (int)threads;
+            }
         }
     }
     (void)closedir(proc);
     return count;
+}
+
+/* Unconditional UID-wide reap after every dropped-UID test (Gate D2/B2):
+ * a setsid() child escapes the process group and would otherwise survive
+ * exit(0) into the next test in the same compile-once container (verified
+ * live). A short-lived helper drops to the student UID and kill(-1)sigkills
+ * every task that UID may signal; the parent then verifies /proc is clean
+ * for that UID (counting threads) before the next test may start. */
+static int reap_uid_survivors(uid_t uid, gid_t gid)
+{
+    for (int attempt = 0; attempt < 2; attempt++) {
+        pid_t helper;
+        int st = 0;
+
+        if (count_tasks_for_uid(uid) == 0) {
+            return 0;
+        }
+        helper = fork();
+        if (helper == 0) {
+            if (setgroups(0, NULL) != 0 ||
+                setresgid(gid, gid, gid) != 0 ||
+                setresuid(uid, uid, uid) != 0) {
+                _exit(126);
+            }
+            (void)kill(-1, SIGKILL);
+            _exit(0);
+        }
+        if (helper < 0) {
+            return -1;
+        }
+        while (waitpid(helper, &st, 0) == -1 && errno == EINTR) {
+        }
+        for (int i = 0; i < 100; i++) {
+            struct timespec ts;
+
+            if (count_tasks_for_uid(uid) == 0) {
+                return 0;
+            }
+            ts.tv_sec = 0;
+            ts.tv_nsec = 5000000L;
+            (void)nanosleep(&ts, NULL);
+        }
+    }
+    return count_tasks_for_uid(uid) == 0 ? 0 : -1;
 }
 
 static int wait_child_with_timeout(pid_t pid,
@@ -911,9 +965,22 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
          * consistent pair and that this process started as root, so any
          * failure here aborts before exec rather than running privileged. */
         if (run_uid != 0) {
-            uid_t dropped_uid;
-            gid_t dropped_gid;
+            uid_t ruid_v = 0, euid_v = 0, suid_v = 0;
+            gid_t rgid_v = 0, egid_v = 0, sgid_v = 0;
+            char home_var[LABCHECK_DIR_MAX + 16];
+            char tmpdir_var[LABCHECK_DIR_MAX + 16];
+            char *const envp[] = {
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                home_var,
+                tmpdir_var,
+                "LANG=C.UTF-8",
+                "LC_ALL=C.UTF-8",
+                NULL
+            };
 
+            (void)snprintf(home_var, sizeof(home_var), "HOME=%s", work_dir);
+            (void)snprintf(tmpdir_var, sizeof(tmpdir_var), "TMPDIR=%s", work_dir);
+            (void)prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
             if (setgroups(0, NULL) != 0 ||
                 setresgid(run_gid, run_gid, run_gid) != 0 ||
                 setresuid(run_uid, run_uid, run_uid) != 0) {
@@ -923,15 +990,17 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
                 (void)write_all_fd(err_pipe[1], &e, sizeof(e));
                 _exit(126);
             }
-            dropped_uid = getuid();
-            dropped_gid = getgid();
-            if (dropped_uid != run_uid || dropped_gid != run_gid) {
+            if (getresuid(&ruid_v, &euid_v, &suid_v) != 0 ||
+                getresgid(&rgid_v, &egid_v, &sgid_v) != 0 ||
+                ruid_v != run_uid || euid_v != run_uid || suid_v != run_uid ||
+                rgid_v != run_gid || egid_v != run_gid || sgid_v != run_gid) {
                 int e = EPERM;
                 fail_msg = "labcheck: child privilege drop unverified\n";
                 (void)write_all_fd(STDERR_FILENO, fail_msg, strlen(fail_msg));
                 (void)write_all_fd(err_pipe[1], &e, sizeof(e));
                 _exit(126);
             }
+            (void)prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0);
             (void)umask(0077);
             /* Cap student processes/threads for the dropped UID so a fork
              * bomb fails fork() cleanly here instead of exhausting the
@@ -951,17 +1020,12 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
                     _exit(126);
                 }
             }
-            (void)unsetenv("LD_PRELOAD");
-            (void)unsetenv("LD_LIBRARY_PATH");
-            (void)unsetenv("LD_DEBUG");
-            (void)unsetenv("LD_DEBUG_OUTPUT");
-            (void)setenv("PATH", "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", 1);
-            (void)setenv("HOME", work_dir, 1);
-            (void)setenv("TMPDIR", work_dir, 1);
-            (void)setenv("LANG", "C.UTF-8", 1);
+            /* Allowlist environment via execve below (Gate D2/B5): no
+             * inherited LD_*, GCONV_PATH, MALLOC_TRACE or runtime vars. */
+            (void)execve(bin_buf, argv, envp);
+        } else {
+            (void)execv(bin_buf, argv);
         }
-
-        (void)execv(bin_buf, argv);
         {
             int e = errno;
             const char *prefix = "labcheck: execv failed: ";
@@ -1016,9 +1080,19 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
         goto cleanup;
     }
 
-    if (wait_child_with_timeout(pid, timeout_ms, &t_start, &status, &timed_out, &elapsed_ms, run_uid) != 0) {
-        out_result->infra_error = true;
-        goto cleanup;
+    {
+        int wait_rc = wait_child_with_timeout(pid, timeout_ms, &t_start, &status, &timed_out, &elapsed_ms, run_uid);
+
+        /* Reap before reading streams/artifacts so a survivor cannot tamper
+         * with captured outputs and cannot leak into the next batch test. */
+        if (run_uid != 0 && reap_uid_survivors(run_uid, run_gid) != 0) {
+            out_result->infra_error = true;
+            goto cleanup;
+        }
+        if (wait_rc != 0) {
+            out_result->infra_error = true;
+            goto cleanup;
+        }
     }
 
     out_result->elapsed_ms = elapsed_ms;

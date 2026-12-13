@@ -5,6 +5,7 @@
 #include "process_runner.h"
 
 #include <ctype.h>
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -402,6 +403,178 @@ static int join_two_paths(char *dst, size_t dst_size, const char *base, const ch
     return 0;
 }
 
+/* ---------------- Gate D2 compile staging (compiler isolation) ----------------
+ * When --compiler-uid is given, GCC (which parses attacker source) must
+ * never run as the privileged worker: the source is copied into a
+ * compiler-owned directory the compiler can traverse, GCC drops to the
+ * compiler UID, and the verified binary is moved into a root-owned
+ * directory (0755, file 0555 root) for the student runs. The compiler
+ * therefore has no path visibility into /job (the student source is
+ * copied, hidden inputs stay root-only), closing the #include/incbin
+ * hidden-input exfiltration found in Gate D review (B1). */
+
+typedef struct {
+    bool active;
+    char compile_dir[LABCHECK_PATH_MAX];
+    char staged_source[LABCHECK_PATH_MAX];
+    char compile_binary[LABCHECK_PATH_MAX];
+    char bin_dir[LABCHECK_PATH_MAX];
+    char final_binary[LABCHECK_PATH_MAX];
+} CompileStaging;
+
+static int staging_remove_tree(const char *path)
+{
+    struct stat st;
+    DIR *dir;
+    struct dirent *de;
+    int rc = 0;
+
+    if (lstat(path, &st) != 0) {
+        return (errno == ENOENT) ? 0 : -1;
+    }
+    if (!S_ISDIR(st.st_mode)) {
+        return unlink(path);
+    }
+    dir = opendir(path);
+    if (dir == NULL) {
+        return -1;
+    }
+    while ((de = readdir(dir)) != NULL) {
+        char child[LABCHECK_PATH_MAX];
+
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
+            continue;
+        }
+        if (join_two_paths(child, sizeof(child), path, de->d_name) != 0 ||
+            staging_remove_tree(child) != 0) {
+            rc = -1;
+        }
+    }
+    (void)closedir(dir);
+    if (rmdir(path) != 0) {
+        rc = -1;
+    }
+    return rc;
+}
+
+static int staging_copy_source(const char *src_path, const char *dst_path,
+                               uid_t owner_uid, gid_t owner_gid)
+{
+    int in_fd = open(src_path, O_RDONLY | O_NOFOLLOW);
+    int out_fd;
+    char buf[8192];
+    size_t total = 0;
+    ssize_t n;
+
+    if (in_fd < 0) {
+        return -1;
+    }
+    out_fd = open(dst_path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
+    if (out_fd < 0) {
+        (void)close(in_fd);
+        return -1;
+    }
+    while ((n = read(in_fd, buf, sizeof(buf))) > 0) {
+        ssize_t off = 0;
+
+        total += (size_t)n;
+        if (total > 1024U * 1024U) {
+            (void)close(in_fd);
+            (void)close(out_fd);
+            (void)unlink(dst_path);
+            return -1;
+        }
+        while (off < n) {
+            ssize_t w = write(out_fd, buf + off, (size_t)(n - off));
+            if (w < 0) {
+                if (errno == EINTR) {
+                    continue;
+                }
+                (void)close(in_fd);
+                (void)close(out_fd);
+                (void)unlink(dst_path);
+                return -1;
+            }
+            off += w;
+        }
+    }
+    (void)close(in_fd);
+    /* chmod before chown: after fchown to the compiler UID the worker is
+     * a non-owner and lacks CAP_FOWNER, so fchmod would fail EPERM
+     * (verified live under gVisor). Chown preserves the 0400 mode. */
+    if (n != 0 || fchmod(out_fd, 0400) != 0 ||
+        fchown(out_fd, owner_uid, owner_gid) != 0 || close(out_fd) != 0) {
+        (void)unlink(dst_path);
+        return -1;
+    }
+    return 0;
+    return 0;
+}
+
+static int staging_prepare(CompileStaging *st, const char *work_root,
+                           const char *source_path, int compiler_uid, int compiler_gid)
+{
+    memset(st, 0, sizeof(*st));
+    if (compiler_uid == 0) {
+        return (compiler_gid == 0) ? 0 : -1;
+    }
+    if (compiler_gid == 0 || geteuid() != 0) {
+        return -1;
+    }
+    if (join_two_paths(st->compile_dir, sizeof(st->compile_dir), work_root, "compile") != 0 ||
+        join_two_paths(st->bin_dir, sizeof(st->bin_dir), work_root, "bin") != 0) {
+        return -1;
+    }
+    if (mkdir(st->compile_dir, 0700) != 0 ||
+        chown(st->compile_dir, (uid_t)compiler_uid, (gid_t)compiler_gid) != 0) {
+        (void)rmdir(st->compile_dir);
+        return -1;
+    }
+    if (join_two_paths(st->staged_source, sizeof(st->staged_source), st->compile_dir, "solution.c") != 0 ||
+        join_two_paths(st->compile_binary, sizeof(st->compile_binary), st->compile_dir, "solution.bin") != 0 ||
+        join_two_paths(st->final_binary, sizeof(st->final_binary), st->bin_dir, "solution.bin") != 0) {
+        (void)staging_remove_tree(st->compile_dir);
+        return -1;
+    }
+    if (staging_copy_source(source_path, st->staged_source,
+                            (uid_t)compiler_uid, (gid_t)compiler_gid) != 0) {
+        (void)staging_remove_tree(st->compile_dir);
+        return -1;
+    }
+    st->active = true;
+    return 0;
+}
+
+static int staging_finalize(CompileStaging *st)
+{
+    struct stat lst;
+
+    if (!st->active) {
+        return 0;
+    }
+    if (lstat(st->compile_binary, &lst) != 0 || !S_ISREG(lst.st_mode)) {
+        return -1;
+    }
+    if (mkdir(st->bin_dir, 0755) != 0 && errno != EEXIST) {
+        return -1;
+    }
+    if (chmod(st->bin_dir, 0755) != 0 ||
+        rename(st->compile_binary, st->final_binary) != 0 ||
+        chown(st->final_binary, 0, 0) != 0 ||
+        chmod(st->final_binary, 0555) != 0) {
+        return -1;
+    }
+    (void)staging_remove_tree(st->compile_dir);
+    return 0;
+}
+
+static void staging_cleanup(CompileStaging *st)
+{
+    if (st->active) {
+        (void)staging_remove_tree(st->compile_dir);
+    }
+}
+
 /* ---------------- Mode 1: sandbox-run ---------------- */
 
 static int run_mode_sandbox_run(int argc, char **argv)
@@ -420,6 +593,10 @@ static int run_mode_sandbox_run(int argc, char **argv)
     int rc;
     int run_uid = 0;
     int run_gid = 0;
+    int compiler_uid = 0;
+    int compiler_gid = 0;
+    CompileStaging staging;
+    const char *effective_binary = binary_path;
 
     limits.timeout_ms = LABCHECK_DEFAULT_TIMEOUT_MS;
     limits.memory_limit_mb = LABCHECK_DEFAULT_MEM_LIMIT_MB;
@@ -464,6 +641,14 @@ static int run_mode_sandbox_run(int argc, char **argv)
             if (parse_int_arg(argv[++i], 1, 65534, &run_gid) != 0) {
                 return 2;
             }
+        } else if (strcmp(argv[i], "--compiler-uid") == 0 && i + 1 < argc) {
+            if (parse_int_arg(argv[++i], 1, 65534, &compiler_uid) != 0) {
+                return 2;
+            }
+        } else if (strcmp(argv[i], "--compiler-gid") == 0 && i + 1 < argc) {
+            if (parse_int_arg(argv[++i], 1, 65534, &compiler_gid) != 0) {
+                return 2;
+            }
         } else {
             return 2;
         }
@@ -474,25 +659,51 @@ static int run_mode_sandbox_run(int argc, char **argv)
         return 2;
     }
 
+    effective_binary = binary_path;
+    if (staging_prepare(&staging, work_root, source_path, compiler_uid, compiler_gid) != 0) {
+        fprintf(stderr, "compile staging preparation failed\n");
+        return 1;
+    }
     memset(&creq, 0, sizeof(creq));
-    creq.source_path = source_path;
-    creq.output_path = binary_path;
-    creq.diag_dir = work_root;
+    if (staging.active) {
+        creq.source_path = staging.staged_source;
+        creq.output_path = staging.compile_binary;
+        creq.diag_dir = staging.compile_dir;
+        creq.run_uid = (uid_t)compiler_uid;
+        creq.run_gid = (gid_t)compiler_gid;
+    } else {
+        creq.source_path = source_path;
+        creq.output_path = binary_path;
+        creq.diag_dir = work_root;
+    }
     creq.timeout_ms = LABCHECK_COMPILE_TIMEOUT_MS;
 
     rc = compiler_compile(&creq, &cres);
     if (rc != 0 || cres.infra_error || !cres.compiled_ok) {
+        staging_cleanup(&staging);
         fputs("{\"compile\":", stdout);
         emit_compile_json(stdout, &cres);
         fputs(",\"run\":null}\n", stdout);
         compiler_result_free(&cres);
         return 0;
     }
+    if (staging.active) {
+        if (staging_finalize(&staging) != 0) {
+            cres.infra_error = true;
+            staging_cleanup(&staging);
+            fputs("{\"compile\":", stdout);
+            emit_compile_json(stdout, &cres);
+            fputs(",\"run\":null}\n", stdout);
+            compiler_result_free(&cres);
+            return 0;
+        }
+        effective_binary = staging.final_binary;
+    }
 
-    (void)chmod(binary_path, 0555);
+    (void)chmod(effective_binary, 0555);
 
     memset(&rreq, 0, sizeof(rreq));
-    rreq.binary_path = binary_path;
+    rreq.binary_path = effective_binary;
     rreq.stdin_path = stdin_path;
     rreq.temp_parent_dir = work_root;
     rreq.limits = limits;
@@ -535,6 +746,10 @@ static int run_mode_sandbox_batch(int argc, char **argv)
     CompileResult cres;
     int run_uid = 0;
     int run_gid = 0;
+    int compiler_uid = 0;
+    int compiler_gid = 0;
+    CompileStaging staging;
+    const char *effective_binary = NULL;
 
     for (int i = 0; i < argc; i++) {
         if (strcmp(argv[i], "--source") == 0 && i + 1 < argc) {
@@ -551,6 +766,14 @@ static int run_mode_sandbox_batch(int argc, char **argv)
             }
         } else if (strcmp(argv[i], "--run-as-gid") == 0 && i + 1 < argc) {
             if (parse_int_arg(argv[++i], 1, 65534, &run_gid) != 0) {
+                return 2;
+            }
+        } else if (strcmp(argv[i], "--compiler-uid") == 0 && i + 1 < argc) {
+            if (parse_int_arg(argv[++i], 1, 65534, &compiler_uid) != 0) {
+                return 2;
+            }
+        } else if (strcmp(argv[i], "--compiler-gid") == 0 && i + 1 < argc) {
+            if (parse_int_arg(argv[++i], 1, 65534, &compiler_gid) != 0) {
                 return 2;
             }
         } else {
@@ -622,21 +845,47 @@ static int run_mode_sandbox_batch(int argc, char **argv)
         return 2;
     }
 
+    effective_binary = binary_path;
+    if (staging_prepare(&staging, work_root, source_path, compiler_uid, compiler_gid) != 0) {
+        fprintf(stderr, "compile staging preparation failed\n");
+        return 1;
+    }
     memset(&creq, 0, sizeof(creq));
-    creq.source_path = source_path;
-    creq.output_path = binary_path;
-    creq.diag_dir = work_root;
+    if (staging.active) {
+        creq.source_path = staging.staged_source;
+        creq.output_path = staging.compile_binary;
+        creq.diag_dir = staging.compile_dir;
+        creq.run_uid = (uid_t)compiler_uid;
+        creq.run_gid = (gid_t)compiler_gid;
+    } else {
+        creq.source_path = source_path;
+        creq.output_path = binary_path;
+        creq.diag_dir = work_root;
+    }
     creq.timeout_ms = LABCHECK_COMPILE_TIMEOUT_MS;
 
     if (compiler_compile(&creq, &cres) != 0 || cres.infra_error || !cres.compiled_ok) {
+        staging_cleanup(&staging);
         fputs("{\"compile\":", stdout);
         emit_compile_json(stdout, &cres);
         fputs(",\"runs\":[]}\n", stdout);
         compiler_result_free(&cres);
         return 0;
     }
+    if (staging.active) {
+        if (staging_finalize(&staging) != 0) {
+            cres.infra_error = true;
+            staging_cleanup(&staging);
+            fputs("{\"compile\":", stdout);
+            emit_compile_json(stdout, &cres);
+            fputs(",\"runs\":[]}\n", stdout);
+            compiler_result_free(&cres);
+            return 0;
+        }
+        effective_binary = staging.final_binary;
+    }
 
-    (void)chmod(binary_path, 0555);
+    (void)chmod(effective_binary, 0555);
 
     fputs("{\"compile\":", stdout);
     emit_compile_json(stdout, &cres);
@@ -647,7 +896,7 @@ static int run_mode_sandbox_batch(int argc, char **argv)
         ProcessRunResult rres;
 
         memset(&rreq, 0, sizeof(rreq));
-        rreq.binary_path = binary_path;
+        rreq.binary_path = effective_binary;
         rreq.stdin_path = stdin_paths[t];
         rreq.temp_parent_dir = work_root;
         rreq.limits = limits;
@@ -676,6 +925,7 @@ static int run_mode_sandbox_batch(int argc, char **argv)
 typedef struct {
     const char *p;
     const char *end;
+    int depth; /* recursive-skip nesting guard (Gate D2/B4) */
 } JsonCur;
 
 static void j_skip_ws(JsonCur *c)
@@ -816,9 +1066,11 @@ static int j_skip_value(JsonCur *c);
 static int j_skip_array(JsonCur *c)
 {
     if (j_expect(c, '[') != 0) return -1;
+    if (++c->depth > 8) return -1;
     j_skip_ws(c);
     if (c->p < c->end && *c->p == ']') {
         c->p++;
+        c->depth--;
         return 0;
     }
     for (;;) {
@@ -830,6 +1082,7 @@ static int j_skip_array(JsonCur *c)
         }
         if (c->p < c->end && *c->p == ']') {
             c->p++;
+            c->depth--;
             return 0;
         }
         return -1;
@@ -839,9 +1092,11 @@ static int j_skip_array(JsonCur *c)
 static int j_skip_object(JsonCur *c)
 {
     if (j_expect(c, '{') != 0) return -1;
+    if (++c->depth > 8) return -1;
     j_skip_ws(c);
     if (c->p < c->end && *c->p == '}') {
         c->p++;
+        c->depth--;
         return 0;
     }
     for (;;) {
@@ -857,6 +1112,7 @@ static int j_skip_object(JsonCur *c)
         }
         if (c->p < c->end && *c->p == '}') {
             c->p++;
+            c->depth--;
             return 0;
         }
         return -1;
@@ -1096,11 +1352,16 @@ static int parse_stage1_json(const char *json_buf,
     JsonCur c;
     c.p = json_buf;
     c.end = json_buf + json_len;
+    c.depth = 0;
     *out_run_count = 0;
 
     if (j_expect(&c, '{') != 0) return -1;
     j_skip_ws(&c);
-    if (c.p < c.end && *c.p == '}') { c.p++; return 0; }
+    if (c.p < c.end && *c.p == '}') {
+        c.p++;
+        j_skip_ws(&c);
+        return (c.p == c.end) ? 0 : -1;
+    }
     for (;;) {
         char *key = NULL;
         if (j_parse_string(&c, &key) != 0 || j_expect(&c, ':') != 0) {
@@ -1135,7 +1396,11 @@ static int parse_stage1_json(const char *json_buf,
         free(key);
         j_skip_ws(&c);
         if (c.p < c.end && *c.p == ',') { c.p++; continue; }
-        if (c.p < c.end && *c.p == '}') { c.p++; return 0; }
+        if (c.p < c.end && *c.p == '}') {
+            c.p++;
+            j_skip_ws(&c);
+            return (c.p == c.end) ? 0 : -1;
+        }
         return -1;
     }
 }

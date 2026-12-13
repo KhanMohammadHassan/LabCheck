@@ -21,7 +21,9 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SOCK = os.getenv("LABCHECK_EXECD_SOCK", "/run/labcheck-execd/execd.sock")
@@ -109,7 +111,13 @@ UID_PROBE = r"""
 int main(void){
   printf("uid=%d gid=%d euid=%d\n", (int)getuid(), (int)getgid(), (int)geteuid());
   FILE *f=fopen("/proc/self/status","r"); char line[256];
-  if(f){while(fgets(line,sizeof line,f)){ if(strncmp(line,"CapEff:",7)==0) printf("%s", line); } fclose(f);}
+  if(f){while(fgets(line,sizeof line,f)){
+    if(strncmp(line,"Uid:",4)==0||strncmp(line,"Gid:",4)==0||strncmp(line,"Groups:",7)==0||
+       strncmp(line,"CapInh:",7)==0||strncmp(line,"CapPrm:",7)==0||strncmp(line,"CapEff:",7)==0||
+       strncmp(line,"CapBnd:",7)==0||strncmp(line,"CapAmb:",7)==0||strncmp(line,"NoNewPrivs:",11)==0||
+       strncmp(line,"Seccomp:",8)==0) printf("%s", line);
+  } fclose(f);}
+  int r=setuid(0); printf("setuid0=%d\n", r);
   return 0;
 }
 """
@@ -201,6 +209,89 @@ SYMLINK_ARTIFACT = r"""
 int main(void){symlink("/etc/passwd", "encrypted.txt"); return 0;}
 """
 
+# --- Gate D2 additions ---
+COMPILER_INCLUDE_LEAK = '#include "/job/inputs/02.in"\nint main(void){return 0;}\n'
+
+COMPILER_INCBIN_LEAK = r"""
+asm(".incbin \"/job/inputs/02.in\"");
+int main(void){return 0;}
+"""
+
+THREAD_BOMB = r"""
+#include <stdio.h>
+#include <pthread.h>
+static void *spin(void *a){(void)a; for(;;){} return 0;}
+int main(void){
+  for(;;){ pthread_t t; int r=pthread_create(&t,0,spin,0); if(r!=0){printf("pthread_failed r=%d\n", r); fflush(stdout); return 4;} }
+  return 0;
+}
+"""
+
+SETSId_SURVIVOR = r"""
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <dirent.h>
+#include <unistd.h>
+#include <sys/types.h>
+static int other_uid10001_procs(void){
+  DIR *d=opendir("/proc"); int found=0; struct dirent *de;
+  if(!d) return -1;
+  while((de=readdir(d))!=NULL){
+    if(de->d_name[0]<'0'||de->d_name[0]>'9') continue;
+    if((pid_t)atoi(de->d_name)==getpid()) continue;
+    char path[320]; snprintf(path,sizeof path,"/proc/%s/status",de->d_name);
+    FILE *f=fopen(path,"r"); if(!f) continue;
+    char line[256]; int mine=0;
+    while(fgets(line,sizeof line,f)){ if(strncmp(line,"Uid:",4)==0){ unsigned int u=0; if(sscanf(line+4,"%u",&u)==1 && u==10001) mine=1; break; } }
+    fclose(f);
+    if(mine) found++;
+  }
+  closedir(d); return found;
+}
+int main(void){
+  int others=other_uid10001_procs();
+  if(others>0){ printf("SURVIVOR_PRESENT others=%d\n", others); fflush(stdout); return 0; }
+  pid_t p=fork();
+  if(p==0){ setsid(); sleep(3); _exit(0); }
+  printf("SURVIVOR_FREE spawned=%d\n", (int)p); fflush(stdout);
+  return 0;
+}
+"""
+
+SHM_ENV_PROBE = r"""
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+extern char **environ;
+int main(void){
+  FILE *f=fopen("/dev/shm/x","w"); printf("shm_write=%s\n", f?"OK":"FAIL"); if(f) fclose(f);
+  f=fopen("/tmp/x","w"); printf("tmp_write=%s\n", f?"OK":"FAIL"); if(f) fclose(f);
+  f=fopen("/work/x","w"); printf("work_write=%s\n", f?"OK":"FAIL"); if(f) fclose(f);
+  int n=0, dirty=0;
+  for(char **e=environ; *e; e++){ n++; if(strncmp(*e,"LD_",3)==0||strncmp(*e,"GCONV_PATH=",11)==0||strncmp(*e,"MALLOC_TRACE=",13)==0) dirty=1; }
+  printf("env_count=%d env_dirty=%d\n", n, dirty);
+  return 0;
+}
+"""
+
+BINARY_UNLINK_PROBE = r"""
+#include <stdio.h>
+#include <unistd.h>
+int main(void){
+  int r=unlink("/work/bin/solution.bin");
+  printf("unlink_bin=%d\n", r);
+  FILE *f=fopen("/work/bin/solution.bin","a");
+  printf("open_bin_write=%s\n", f?"OK":"FAIL"); if(f) fclose(f);
+  return 0;
+}
+"""
+
+FIFO_ARTIFACT = r"""
+#include <sys/stat.h>
+int main(void){mkfifo("encrypted.txt", 0600); return 0;}
+"""
+
 
 def main() -> int:
     if os.geteuid() != 0:
@@ -228,6 +319,17 @@ def main() -> int:
     out = run_stdout(resp)
     check("uid_drop_applied", "uid=10001 gid=10001 euid=10001" in out, out.strip())
     check("student_has_no_caps", "CapEff:\t0000000000000000" in out, out.replace(chr(10), " | ")[:160])
+    # CapBnd legitimately retains the worker's added set (bounding is
+    # preserved across exec); permitted/effective/ambient must be zero.
+    check("student_full_status_clean",
+          "Uid:\t10001\t10001\t10001\t10001" in out
+          and "CapInh:\t0000000000000000" in out
+          and "CapPrm:\t0000000000000000" in out
+          and "CapEff:\t0000000000000000" in out
+          and "CapAmb:\t0000000000000000" in out
+          and "NoNewPrivs:\t1" in out
+          and "setuid0=-1" in out,
+          out.replace(chr(10), " | ")[:240])
 
     # --- hostile programs ---
     started = time.monotonic()
@@ -311,6 +413,130 @@ def main() -> int:
             check("stage2_parity_exp04_q02",
                   graded.get("status") == "ACCEPTED" and graded.get("passed_tests") == graded.get("total_tests") == 8,
                   f"status={graded.get('status')} passed={graded.get('passed_tests')}/{graded.get('total_tests')}")
+
+    # --- Gate D2: compiler isolation (B1) ---
+    secret02 = (CHALLENGES / "experiment_02" / "Q01" / "tests" / "02.in").read_text().strip()
+    resp = evaluate_payload(COMPILER_INCLUDE_LEAK, "EXP02-Q01")
+    comp = (resp.get("stage1") or {}).get("compile", {})
+    diag = base64.b64decode(comp.get("diagnostics_b64", "")).decode("utf-8", "replace")
+    check("compiler_include_no_leak",
+          resp.get("ok") is True and comp.get("compiled_ok") is False and secret02 not in diag,
+          diag[:140].replace(chr(10), " | "))
+    resp = evaluate_payload(COMPILER_INCBIN_LEAK, "EXP02-Q01")
+    comp = (resp.get("stage1") or {}).get("compile", {})
+    check("compiler_incbin_no_leak",
+          resp.get("ok") is True and comp.get("compiled_ok") is False,
+          f"compiled_ok={comp.get('compiled_ok')}")
+    t0 = time.monotonic()
+    resp = run_payload('#include "/dev/zero"\nint main(void){return 0;}\n')
+    comp = (resp.get("run") or {}).get("compile", {})
+    check("compiler_devzero_bounded",
+          resp.get("ok") is True and comp.get("compiled_ok") is False and time.monotonic() - t0 < 25,
+          f"wall={time.monotonic() - t0:.1f}s compiled_ok={comp.get('compiled_ok')}")
+
+    # --- Gate D2: thread bomb, setsid survivor, shm/env/binary lockdown ---
+    resp = run_payload(THREAD_BOMB)
+    trun = ((resp.get("run") or {}).get("run") or {})
+    check("thread_bomb_contained",
+          resp.get("ok") is True and (trun.get("timed_out") is True or trun.get("exit_code") not in (0, None)
+                                      or "pthread_failed" in run_stdout(resp)),
+          f"timed_out={trun.get('timed_out')} exit={trun.get('exit_code')}")
+    resp = evaluate_payload(SETSId_SURVIVOR, "EXP04-Q02")
+    outs = stage1_stdouts(resp)
+    check("setsid_survivor_reaped",
+          resp.get("ok") is True and len(outs) == 8
+          and all("SURVIVOR_FREE" in o for o in outs)
+          and all("SURVIVOR_PRESENT" not in o for o in outs),
+          f"tests={len(outs)} first={outs[0].strip() if outs else None!r}")
+    resp = run_payload(SHM_ENV_PROBE)
+    out = run_stdout(resp)
+    check("shm_tmp_work_locked",
+          "shm_write=FAIL" in out and "tmp_write=FAIL" in out and "work_write=FAIL" in out,
+          out.replace(chr(10), " | ")[:200])
+    check("env_allowlist", "env_dirty=0" in out and "env_count=5" in out, out.replace(chr(10), " | ")[:200])
+    resp = run_payload(BINARY_UNLINK_PROBE)
+    out = run_stdout(resp)
+    check("binary_unlink_denied", "unlink_bin=-1" in out and "open_bin_write=FAIL" in out,
+          out.replace(chr(10), " | ")[:200])
+
+    # --- Gate D2: FIFO artifact (non-blocking rejection) ---
+    t0 = time.monotonic()
+    resp = evaluate_payload(FIFO_ARTIFACT, "EXP12-Q01", artifacts=["encrypted.txt"])
+    stage1 = resp.get("stage1", {})
+    arts = ((stage1.get("runs") or [{}])[0].get("artifacts") or [{}])
+    check("fifo_artifact_rejected_no_hang",
+          resp.get("ok") is True and arts[0].get("is_regular_file") is False and time.monotonic() - t0 < 25,
+          f"wall={time.monotonic() - t0:.1f}s")
+
+    # --- Gate D2: broker schema fuzz (raw socket) ---
+    def call_raw(raw: bytes) -> dict:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(30)
+            s.connect(SOCK)
+            s.sendall(raw)
+            s.shutdown(socket.SHUT_WR)
+            chunks = []
+            while True:
+                d = s.recv(65536)
+                if not d:
+                    break
+                chunks.append(d)
+        return json.loads(b"".join(chunks).decode())
+
+    valid_obj = {
+        "mode": "run", "challenge_id": "EXP01-Q01", "source_code": VALID_SQUARE,
+        "stdin_text": "7\n", "timeout_ms": 1000, "memory_mb": 256,
+        "output_limit_bytes": 65536, "max_open_fds": 64, "artifacts": [],
+    }
+    valid_s = json.dumps(valid_obj)
+    resp = call_raw(('{"mode": "run", ' + valid_s[1:]).encode())
+    check("schema_reject_duplicate_keys", resp.get("ok") is False)
+    resp = call_raw(valid_s.replace('"timeout_ms": 1000', '"timeout_ms": NaN').encode())
+    check("schema_reject_nan", resp.get("ok") is False)
+    resp = call_raw(valid_s.replace('"timeout_ms": 1000', '"timeout_ms": true').encode())
+    check("schema_reject_bool_int", resp.get("ok") is False)
+    resp = run_payload(VALID_SQUARE, artifacts=["../x"])
+    check("schema_reject_artifact_traversal", resp.get("ok") is False)
+    resp = run_payload(VALID_SQUARE, artifacts=["a/b.txt"])
+    check("schema_reject_artifact_subdir", resp.get("ok") is False)
+    resp = run_payload("int main(void){return 0;}\x00")
+    check("schema_reject_nul_source", resp.get("ok") is False)
+    resp = run_payload(VALID_SQUARE, timeout_ms=5000)
+    check("schema_reject_limit_above_meta", resp.get("ok") is False)
+
+    # --- Gate D2: slow-loris isolation + concurrent hostile burst ---
+    def slow_loris() -> None:
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                s.settimeout(15)
+                s.connect(SOCK)
+                s.sendall(b'{"mode":"run"')
+                time.sleep(7)
+                s.recv(4096)
+        except OSError:
+            pass
+
+    slow_thread = threading.Thread(target=slow_loris, daemon=True)
+    slow_thread.start()
+    time.sleep(0.5)
+    t0 = time.monotonic()
+    resp = run_payload(VALID_SQUARE, stdin="7\n")
+    check("slowloris_no_starvation",
+          resp.get("ok") is True and "sq=49" in run_stdout(resp) and time.monotonic() - t0 < 6,
+          f"wall={time.monotonic() - t0:.1f}s")
+    slow_thread.join(timeout=10)
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = [
+            ex.submit(run_payload, FORK_BOMB),
+            ex.submit(run_payload, INFINITE_LOOP, "", "EXP01-Q01", timeout_ms=300),
+            ex.submit(run_payload, THREAD_BOMB),
+            ex.submit(run_payload, VALID_SQUARE, "7\n"),
+        ]
+        burst = [f.result(timeout=120) for f in futs]
+    check("concurrent_burst_contained",
+          all(r.get("ok") is True for r in burst) and "sq=49" in run_stdout(burst[3]),
+          f"oks={[r.get('ok') for r in burst]}")
 
     # --- cleanup verification ---
     ps = subprocess.run(["docker", "ps", "-a", "--filter", "name=labcheck-job-", "--format", "{{.Names}}"],
