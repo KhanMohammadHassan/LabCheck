@@ -1,0 +1,10 @@
+[Unit]
+Description=LabCheck portal backup every 6 hours (14-day retention)
+
+[Timer]
+OnCalendar=*-*-* 00/6:00:00
+Persistent=true
+Unit=labcheck-backup.service
+
+[Install]
+WantedBy=timers.target

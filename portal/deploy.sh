@@ -100,7 +100,7 @@ fi
 # 2) Stage the release tree.
 mkdir -p "$REL/portal" "$REL/data" "$REL/build" "$STATE_DIR" /etc/labcheck
 rm -rf "$REL/portal/app" "$REL/portal/.venv"
-cp -a "$REPO/portal/app" "$REPO/portal/requirements.txt" "$REL/portal/"
+cp -a "$REPO/portal/app" "$REPO/portal/requirements.txt" "$REPO/portal/backup.py" "$REPO/portal/e2e" "$REL/portal/"
 # Regenerate the venv in-place (a copied venv's shebangs point back at the
 # repo path under /home/labadmin, which labcheck-web cannot traverse).
 chown labcheck-web:labcheck-web "$REL/portal"
@@ -112,9 +112,9 @@ install -m 0555 "$REPO/build/labcheck_eval_worker" "$REL/build/labcheck_eval_wor
 printf "commit=%s\ndeployed_utc=%s\nrepo=%s\n" "$COMMIT" "$(date -u +%FT%TZ)" "$REPO" > "$REL/RELEASE.txt"
 
 # Ownership/permissions: code+data read-only for labcheck-web, venv owned by it.
-chown -R root:labcheck-web "$REL/portal/app" "$REL/data" "$REL/build"
-find "$REL/portal/app" "$REL/data" -type d -exec chmod 0750 {} +
-find "$REL/portal/app" "$REL/data" -type f -exec chmod 0640 {} +
+chown -R root:labcheck-web "$REL/portal/app" "$REL/portal/e2e" "$REL/data" "$REL/build"
+find "$REL/portal/app" "$REL/portal/e2e" "$REL/data" -type d -exec chmod 0750 {} +
+find "$REL/portal/app" "$REL/portal/e2e" "$REL/data" -type f -exec chmod 0640 {} +
 chmod 0755 "$REL/build/labcheck_eval_worker"
 # (venv already owned by labcheck-web from creation)
 chown labcheck-web:labcheck-web "$STATE_DIR"

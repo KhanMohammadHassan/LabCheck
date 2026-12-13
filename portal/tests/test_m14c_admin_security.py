@@ -291,3 +291,43 @@ def test_m14c_admin_security_boundaries(tmp_path: Path):
         if rr.status_code == 429:
             break
     assert 429 in exec_statuses, exec_statuses
+
+
+def test_m15b_proxy_ip_rate_limit_buckets(tmp_path: Path):
+    """Staging check #1: per-IP buckets keyed by nginx-overwritten
+    X-Real-IP behind loopback; spoofed headers from untrusted peers ignored."""
+    from types import SimpleNamespace
+
+    from app.main import _client_ip
+
+    def stub(peer: str, headers: dict):
+        return SimpleNamespace(client=SimpleNamespace(host=peer), headers=headers)
+
+    # Loopback peer (nginx) + X-Real-IP -> header wins (per-client bucket).
+    assert _client_ip(stub("127.0.0.1", {"x-real-ip": "203.0.113.1"})) == "203.0.113.1"
+    # Non-loopback peer + spoofed header -> header ignored.
+    assert _client_ip(stub("203.0.113.9", {"x-real-ip": "1.2.3.4"})) == "203.0.113.9"
+    # Loopback without header -> peer.
+    assert _client_ip(stub("127.0.0.1", {})) == "127.0.0.1"
+
+    settings = _settings(tmp_path)
+    _seed(settings.db_path)
+    app = create_app(settings)
+    client = TestClient(app, raise_server_exceptions=False)
+
+    statuses = []
+    for i in range(17):
+        r = client.post(
+            "/api/auth/login",
+            headers={"X-Real-IP": "203.0.113.1"},
+            json={"username": f"ghost{i}", "password": "WrongPass9999"},
+        )
+        statuses.append(r.status_code)
+    assert 429 in statuses, statuses
+    # A different real IP (forwarded by nginx) has its own bucket: no 429 yet.
+    r_other = client.post(
+        "/api/auth/login",
+        headers={"X-Real-IP": "203.0.113.2"},
+        json={"username": "ghost-other", "password": "WrongPass9999"},
+    )
+    assert r_other.status_code == 401, r_other.status_code

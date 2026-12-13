@@ -77,7 +77,18 @@ class ExecutionToggleRequest(BaseModel):
 
 
 def _client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
+    peer = request.client.host if request.client else "unknown"
+    # Behind nginx the direct peer is always loopback (uvicorn binds
+    # 127.0.0.1 only in production), and nginx OVERWRITES X-Real-IP from
+    # $remote_addr, so it is trustworthy from loopback peers only. Never
+    # trust it from a non-loopback peer: direct callers could spoof it to
+    # evade per-IP rate-limit buckets (Gemini M15-B staging check #1).
+    # "testclient" is Starlette's TestClient peer in unit tests.
+    if peer in ("127.0.0.1", "::1", "testclient"):
+        forwarded = (request.headers.get("x-real-ip") or "").strip()
+        if forwarded:
+            return forwarded
+    return peer
 
 
 def _is_execution_enabled(conn: sqlite3.Connection) -> bool:
