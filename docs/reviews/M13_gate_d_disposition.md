@@ -79,3 +79,29 @@ Probe script: `execd/tests/probes_b1_b2.py` (pre-fix reproduction; rerun after D
    cohort (5–10) with monitoring + emergency kill-switch; owner sign-off to widen.
 
 Until D2 exit + re-review: `LABCHECK_EXEC_MODE` stays `disabled`, no public ingress.
+
+## Gate D2 re-review outcome (2026-12-13)
+
+Both reviewers re-reviewed commit `95b13fc` in the existing chats:
+- **Gemini (Technical LLM): APPROVE WITH CONDITIONS — BLOCK lifted for M14**
+  staging work, execution still disabled/non-public. B1/B2/B4/B5/B6 CLOSED,
+  O1 accepted-risk (document rationale), O2/O3 closed. B3 remains OPEN as
+  Gate B2 proof (isolation_level=None already in code — connect_db uses
+  `isolation_level=None`; stress test still required) plus three small
+  add-ons: dup-key reject also on execd Stage-1 parse, run-mode meta bounds
+  confirm (already enforced for both modes), dual-stream flood on largest
+  bundle, and a sentry-death recovery check. Records:
+  `M13_gate_d2_gemini_rereview.md`.
+- **ChatGPT: APPROVE WITH CONDITIONS — proceed to M14.** F3/F4 closed;
+  F1 conditional (compiler *descendant-tree* credential evidence),
+  F2 conditional (execveat trace + malicious-artifact-as-data test);
+  F5/F7 mandatory M14; F6 deferral accepted conditional on reap-barrier
+  race tests; F8 substantially addressed (stress matrix in M14); new
+  **F9: per-job RLIMIT_NPROC isolation proof** (shared host UID 10001
+  across containers) added to M14, mandatory before public execution.
+  Records: `M13_gate_d2_chatgpt_rereview.md`.
+
+Merged M14 entry order: Gate B2 proof (B3 stress + transaction audit +
+the three small D2 add-ons) → M14-A generalization/differential parity →
+M14-B EXP12/artifact → M14-C admin/security/XSS/traceability/Playwright →
+M14-D load/recovery/backup-restore → re-review release candidate → M15.
