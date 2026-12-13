@@ -30,7 +30,11 @@ def main() -> int:
                 print(f"admin login failed: {r.status_code}", file=sys.stderr)
                 return 1
             csrf = r.json()["csrf_token"]
-            r = client.post("/api/admin/invites", headers={"X-CSRF-Token": csrf},
+            # Session cookie is Secure (M15-B); httpx won't echo it over
+            # plain http://127.0.0.1 — send it explicitly.
+            sess = r.headers.get("set-cookie", "").split(";")[0]
+            r = client.post("/api/admin/invites",
+                            headers={"X-CSRF-Token": csrf, "Cookie": sess},
                             json={"role": "student", "cohort": "FE-E2E", "max_uses": 1, "note": "m15b staging journey"})
             if r.status_code != 200:
                 print(f"invite failed: {r.status_code} {r.text[:120]}", file=sys.stderr)
@@ -52,8 +56,10 @@ def main() -> int:
             print(f"admin login failed: {r.status_code} {r.text[:120]}", file=sys.stderr)
             return 1
         csrf = r.json()["csrf_token"]
+        sess = r.headers.get("set-cookie", "").split(";")[0]
         r = client.post("/api/admin/execution/toggle",
-                        headers={"X-CSRF-Token": csrf}, json={"enabled": enabled})
+                        headers={"X-CSRF-Token": csrf, "Cookie": sess},
+                        json={"enabled": enabled})
         if r.status_code != 200:
             print(f"toggle failed: {r.status_code} {r.text[:120]}", file=sys.stderr)
             return 1

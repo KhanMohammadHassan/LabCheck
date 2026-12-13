@@ -106,3 +106,35 @@ Pending gates before execution ON: owner public-path test with Tailscale OFF
 (home Wi-Fi trips home bucket → hotspot shows fresh 401 + `/admin` 403 + valid
 login 200), and funnel reboot-persistence check at next VM reboot
 (`tailscale funnel status` still publishing; `--bg` config is persistent-state).
+
+## Completion (2026-12-13, same day): pilot execution ON via Funnel
+
+All gates closed, in order:
+
+1. **Public-path test (agent-run):** Mac Tailscale temporarily disconnected →
+   true internet path from home IP `103.133.11.137`: health 200, `/admin` and
+   `/api/admin/overview` → **403**, unauth challenges 401, valid login 200 +
+   `Secure` cookie, Run → 503 paused; spoof burst (rotating fake
+   `XFF`/`CF-Connecting-IP`/`X-Real-IP`) → `401×9, 429×8` + staying 429 —
+   bucket keying stayed on the real source IP (header log shows rotating
+   spoofed `CF` values ignored). Tailscale reconnected cleanly.
+2. **2-IP separation:** owner opened/logged into the dashboard on phone
+   **without Tailscale** (cellular public IP) while the home public bucket was
+   tripped at 429 — distinct bucket keys by resolved source IP (header-log
+   mechanics + owner confirmation).
+3. **Reboot persistence (real VM reboot):** fresh boot unaided — docker,
+   execd, portal, nginx, tailscaled all active; **Funnel still publishing**
+   443→127.0.0.1:80; `core_pattern=core`, apport inactive; execution still
+   OFF (DB-persistent kill-switch).
+4. **Execution ON + live proof:** kill-switch enabled (note:
+   `toggle_exec.py` fixed for Secure-cookie echo over loopback http);
+   funnel health `execution_enabled=true`; live Run via funnel returned
+   `7 is a prime number.` and Submit graded **ACCEPTED 8/8 (10.00/10)** in
+   the gVisor sandbox. Temp nginx header-capture log removed after use.
+
+**Pilot state:** public at `https://labcheck-server.tail49f31e.ts.net`
+($0, Funnel bridge), invite-only registration, execution ON. Admin/kill-switch
+UI reachable only via SSH tunnel (public `/admin*` = 403 by design).
+**Still pending (non-blocking):** owner claims `labcheck.me` (Student Pack,
+already verified) → Cloudflare Access + named tunnel/durable domain route
+per M15-B Step 1/2 sign-offs; off-VM backup copies (owner hygiene).
