@@ -5,6 +5,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <sys/types.h>
 
 /* Captured generated file artifact read from the child's work/ directory before cleanup. */
 typedef struct {
@@ -25,6 +26,11 @@ typedef struct {
     ResourceLimits limits;       /* Resource limits enforced on the child process. */
     const char *artifact_rel_paths[LABCHECK_MAX_FILE_CHECKS]; /* Borrowed relative paths to read from work/. */
     int artifact_count;          /* 0..LABCHECK_MAX_FILE_CHECKS. */
+    uid_t run_uid;               /* 0 = run child as caller UID (legacy/local CLI).
+                                    Non-zero requests a fail-closed privilege drop in the
+                                    child after rlimits; honored only when the caller
+                                    runs as root (euid 0), otherwise infra_error. */
+    gid_t run_gid;               /* Drop target GID; must be non-zero iff run_uid != 0. */
 } ProcessRunRequest;
 
 /* Outcome, captured stdout/stderr, and captured file artifacts from one test execution. */

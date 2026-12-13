@@ -20,3 +20,9 @@ core
 *~
 .env
 .env.*
+
+# Portal runtime virtualenv, caches, and local SQLite databases
+/portal/.venv/
+/portal/**/__pycache__/
+*.pyc
+/portal/data/*.db*

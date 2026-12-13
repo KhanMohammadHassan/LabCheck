@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Help & C11 Guide | LabCheck{% endblock %}
+{% block content %}
+<section class="card" style="margin:24px 0;">
+    <h1>LabCheck Student Guide</h1>
+    <h3>1. C11 Program Rules</h3>
+    <ul>
+        <li>Always use <code>int main(void)</code> and end with <code>return 0;</code> (not <code>void main()</code>).</li>
+        <li><strong>No extra prompts:</strong> Do not print <code>"Enter a number: "</code> unless the Output format explicitly asks for it. Automated tests compare your exact stdout.</li>
+        <li><strong>Comparators:</strong> <code>exact</code> checks every byte/newline; <code>norm_ws</code> ignores extra horizontal spaces within lines; <code>float_tol</code> allows small rounding tolerance (e.g. <code>±0.01</code>).</li>
+        <li><strong>Experiment 12 (<code>encrypted.txt</code>):</strong> Open <code>"encrypted.txt"</code> in the current directory and write only the shifted message with no trailing newline.</li>
+    </ul>
+    <h3>2. Practice Marks vs. College Marks</h3>
+    <p class="muted">LabCheck's 0–10 marks per challenge (210 total) are internal practice scores only and are separate from official college internal assessment.</p>
+</section>
+{% endblock %}

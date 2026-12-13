@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign In | LabCheck{% endblock %}
+{% block content %}
+<section class="card auth-wrap">
+    <h1>Sign in to LabCheck</h1>
+    <p class="muted">C Programming Practice Lab ({{ challenges_count }} challenges available). No Linux or terminal setup required.</p>
+    <div id="auth-error" class="alert alert-err" hidden></div>
+    <form id="login-form" class="stack">
+        <label>
+            Username or Email
+            <input type="text" name="username" required autocomplete="username">
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+    <p class="muted" style="margin-top:16px;">Have an invitation code? <a href="/register">Create your account</a>.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById("login-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const err = document.getElementById("auth-error");
+    err.hidden = true;
+    const fd = new FormData(e.target);
+    const resp = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            username: fd.get("username"),
+            password: fd.get("password")
+        })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+        err.textContent = data.detail || "Sign in failed.";
+        err.hidden = false;
+        return;
+    }
+    window.location.href = "/dashboard";
+});
+</script>
+{% endblock %}

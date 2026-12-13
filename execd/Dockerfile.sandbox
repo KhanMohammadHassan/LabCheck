@@ -1,0 +1,38 @@
+# LabCheck Stage-1 sandbox image (M13).
+#
+# Build from the repository root so the Makefile/src/include context matches:
+#   docker build -f execd/Dockerfile.sandbox -t labcheck-sandbox:local .
+#
+# The image contains ONLY: a C11 toolchain (to compile student code inside
+# Stage 1) and the headless eval worker (zero ncurses). It deliberately does
+# NOT contain data/challenges/, reference.c, tests/*.out, the ncurses CLI,
+# or any host secrets. The worker runs as root and drops each student
+# process to uid/gid 10001 (student) before exec; see labcheck_execd.py.
+
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Unprivileged drop target for student processes (matches the historical
+# labcheck:local image so --run-as-uid 10001 resolves to a named user).
+RUN useradd --uid 10001 --shell /usr/sbin/nologin --no-create-home student
+
+WORKDIR /buildsrc
+COPY Makefile ./Makefile
+COPY include/ ./include/
+COPY src/ ./src/
+
+RUN make eval-worker \
+    && install -m 0555 build/labcheck_eval_worker /usr/local/bin/labcheck_eval_worker \
+    && rm -rf /buildsrc
+
+USER root
+# No ENTRYPOINT on purpose: labcheck-execd passes the worker path and its
+# arguments explicitly as the container argv. An ENTRYPOINT here would
+# shift argv[1] and break the worker's `--mode` parsing (exit 2).
+CMD ["/usr/local/bin/labcheck_eval_worker"]

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.id }} — {{ challenge.title }} | LabCheck{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between; margin-top:14px;">
+    <div>
+        <a href="/dashboard" class="muted">&larr; Dashboard</a>
+        <h1 style="margin:2px 0 0; font-size:1.35rem;">{{ challenge.id }} (Q{{ challenge.question }}) — {{ challenge.title }}</h1>
+    </div>
+    <div class="row">
+        <span class="badge">Exp {{ challenge.experiment }}</span>
+        <span class="badge">{{ challenge.marks }} marks</span>
+        <span class="badge">{{ challenge.comparator }}</span>
+        <span class="badge" id="save-status">Loading...</span>
+    </div>
+</div>
+
+<div class="workspace-grid">
+    <section class="card problem-pane" aria-label="Problem description">
+        <div class="section-block">
+            <h3>Official Question</h3>
+            <pre class="mono">{{ challenge.official_question }}</pre>
+        </div>
+        <div class="section-block">
+            <h3>LabCheck I/O Contract</h3>
+            <p>{{ challenge.labcheck_task }}</p>
+            {% if challenge.input_format %}
+                <strong>Input Format</strong>
+                <pre class="mono">{{ challenge.input_format }}</pre>
+            {% endif %}
+            {% if challenge.constraints %}
+                <strong>Constraints</strong>
+                <pre class="mono">{{ challenge.constraints }}</pre>
+            {% endif %}
+            {% if challenge.output_format %}
+                <strong>Output Format</strong>
+                <pre class="mono">{{ challenge.output_format }}</pre>
+            {% endif %}
+            {% if challenge.output_mode == "stdout_files" %}
+                <div class="alert alert-warn">
+                    <strong>Declared File Output:</strong> Your program must create <code>{{ challenge.file_checks | join(", ") }}</code> in the current directory.
+                </div>
+            {% endif %}
+        </div>
+        {% if challenge.samples %}
+        <div class="section-block">
+            <h3>Sample Cases</h3>
+            {% for s in challenge.samples %}
+                <div class="muted">Sample {{ s.index }} — stdin</div>
+                <pre class="mono">{{ s.stdin_text if s.stdin_text else "(empty stdin)" }}</pre>
+                <div class="muted">Sample {{ s.index }} — expected stdout</div>
+                <pre class="mono">{{ s.expected_stdout }}</pre>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <details>
+            <summary class="muted" style="cursor:pointer;">Source &amp; Provenance Note</summary>
+            <pre class="mono">{{ challenge.source_note }}</pre>
+        </details>
+    </section>
+
+    <section class="card stack" aria-label="Code editor and execution">
+        <div class="row" style="justify-content:space-between;">
+            <div class="row">
+                <button type="button" id="run-btn">Run</button>
+                <button type="button" id="submit-btn" class="btn-primary">Submit</button>
+            </div>
+            <div class="row">
+                <button type="button" id="reset-btn">Reset to Starter</button>
+                <button type="button" id="download-btn">Download .c</button>
+            </div>
+        </div>
+
+        <div id="conflict-banner" class="alert alert-warn" hidden>
+            Draft conflict detected from another tab. Reload the page to fetch the latest server copy, or keep editing and click Save.
+        </div>
+
+        <div id="editor-container" class="editor-shell">
+            <textarea id="editor-fallback" class="editor-fallback" aria-label="C source code editor"></textarea>
+        </div>
+
+        <label>
+            Custom stdin for Run (leave empty or paste sample input)
+            <textarea id="custom-stdin" rows="3" placeholder="Optional stdin input for Run..."></textarea>
+        </label>
+
+        <div id="output-panel" class="stack" aria-live="polite">
+            <div class="muted">Click <strong>Run</strong> to test with sample/custom input, or <strong>Submit</strong> to grade all {{ challenge.test_count }} official tests.</div>
+        </div>
+
+        <div class="section-block" style="border-bottom:0; margin-top:8px;">
+            <h3>Attempt History</h3>
+            <div id="history-list" class="stack muted">Loading history...</div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+window.LABCHECK_WORKSPACE = {
+    challengeId: {{ challenge.id | tojson }},
+    userId: {{ user.id | tojson }},
+    csrfToken: {{ user.csrf_token | tojson }}
+};
+</script>
+<script type="module" src="/static/workspace.js"></script>
+{% endblock %}
