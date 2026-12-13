@@ -76,3 +76,33 @@ pilot execution ON on Funnel (temporary bridge), Cloudflare domain route in para
    offer; note renewal date, disable auto-renew.
 3. Create free Cloudflare account (+MFA) when the domain is claimed.
 4. Phone-hotspot 2-IP test once the funnel URL is live (gates execution ON).
+
+## Funnel live verification (2026-12-13, after owner tailnet enable click)
+
+`tailscale funnel --bg --https=443 http://127.0.0.1:80` → public
+`https://labcheck-server.tail49f31e.ts.net` (persistent bg state).
+Execution still **OFF**. Results from owner Mac + server nginx header capture
+(temp `labcheck-headers.log`, removal pending after hotspot test):
+
+- Health via funnel `200 exec_mode=execd execution_enabled=false`; strict CSP,
+  HSTS, `server: nginx`; after app-side dedupe redeploy, `nosniff`/`DENY`
+  appear exactly once (portal tests 10/10).
+- Unauth `GET /api/challenges` → 401. Login → 200 + `Secure` cookie; CSRF token
+  works over funnel (token-based, scheme-agnostic): draft `PUT` → 200
+  (version 1→2), Run/Submit → 503 paused, no-CSRF POST → 403.
+- Playwright (Chromium) over funnel URL: login → dashboard → workspace loads,
+  0 console errors.
+- Header capture proves both paths: tailnet clients arrive
+  `funnelreq="-"`, source = tailnet IP (spoofed `XFF` overwritten by proxy,
+  spoofed `CF-Connecting-IP` passed but ignored by nginx); internet clients
+  arrive `funnelreq="?1"` with true public IP (scanner probes seen within
+  minutes — URL is not secret, admin block + app auth are the gates).
+  Hence public `/admin` 403 fires for internet traffic; tailnet/SSH admin
+  unaffected by design.
+- Spoof burst (17 logins, rotating fake `XFF`/`CF-Connecting-IP`/`X-Real-IP`):
+  `401×8, 429×9` — fake headers never mint buckets; real bucket trips at limit.
+
+Pending gates before execution ON: owner public-path test with Tailscale OFF
+(home Wi-Fi trips home bucket → hotspot shows fresh 401 + `/admin` 403 + valid
+login 200), and funnel reboot-persistence check at next VM reboot
+(`tailscale funnel status` still publishing; `--bg` config is persistent-state).

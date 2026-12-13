@@ -136,11 +136,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     content={"detail": "Invalid Content-Length header."},
                 )
         response = await call_next(request)
-        # Defense-in-depth for direct loopback access; values intentionally
-        # identical to nginx so duplicate headers never conflict.
-        # Referrer-Policy is owned by nginx (same-origin) — deduped in M15-B.
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["X-Frame-Options"] = "DENY"
+        # Security headers (nosniff/DENY/Referrer/CSP/HSTS) are owned solely
+        # by nginx — all ingress (funnel/cloudflare/SSH-tunnel) traverses it.
+        # App-side duplicates removed in M15-B funnel phase so every
+        # security header appears exactly once (Gemini checklist).
         return response
 
     def get_db() -> sqlite3.Connection:

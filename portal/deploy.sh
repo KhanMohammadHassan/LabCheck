@@ -126,7 +126,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
     cat > "$ENV_FILE" <<EOF
 LABCHECK_DB_PATH=$STATE_DIR/labcheck.db
 LABCHECK_EXEC_MODE=execd
-LABCHECK_COOKIE_SECURE=false
+LABCHECK_COOKIE_SECURE=true
 LABCHECK_CHALLENGES_DIR=$PORTAL_HOME/current/data/challenges
 LABCHECK_WORKER_BIN=$PORTAL_HOME/current/build/labcheck_eval_worker
 LABCHECK_REPO_ROOT=$PORTAL_HOME/current
