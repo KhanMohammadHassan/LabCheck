@@ -37,8 +37,11 @@ try {
     page.waitForSelector('#toggle-exec-btn', { timeout: 15000 }),
     page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' }),
   ]);
-  const usersText = await page.locator('#users-tbody').innerText();
-  step(usersText.includes('staging_student'), 'admin users table lists staging_student');
+  await page.waitForFunction(
+    () => (document.getElementById('users-tbody')?.textContent || '').includes('staging_student'),
+    null, { timeout: 15000 },
+  );
+  step(true, 'admin users table lists staging_student');
 
   const before = await page.locator('#toggle-exec-btn').innerText();
   console.log(`toggle button before: ${before}`);

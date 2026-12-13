@@ -215,3 +215,22 @@ confirmed prod-DB draft restore. **Execution remains disabled; no tunnel.**
 Evidence: `docs/reports/2026-12-13_m15a.md`. Remaining M15-B staging
 packet items 1–6 (Gemini) are tracked there — next step is that packet,
 then Access-first tunnel + pilot.
+
+## M15-B staging packet outcome (2026-12-13, implemented)
+
+All six checks pass on the live stack (evidence:
+`docs/reports/2026-12-13_m15b_staging_packet.md`): (1) proxy-IP buckets
+via nginx-overwritten X-Real-IP with live rotating-spoof proof;
+(2) nginx loopback-only bind, 120 s timeouts, strict CSP
+(`script-src 'self'`, no unsafe-inline after template externalization;
+style unsafe-inline retained for CodeMirror), HSTS;
+(3) same-user busy remapped 503→**409** + limiter sweep, mixed soak
+zero 5xx/leftovers with FDs flat; (4) Playwright journey + admin
+kill-switch UI through deployed nginx/tunnel, 0 console errors
+(found/fixed: CodeMirror dual-bundle duplication, Chrome v-mode
+pattern regex, favicon); (5) backup timer fired, integrity+counts
+verified on restore, journald 500M cap; (6) real VM reboot during
+session: all services autostarted unaided, socket perms correct,
+live submit ACCEPTED (toggled for check), execution OFF after.
+Sent for final sign-off in both chats; tunnel creation itself needs
+the owner's Cloudflare account/domain (Access-first per both reviewers).

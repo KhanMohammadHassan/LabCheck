@@ -1,4 +1,4 @@
-const cfg = window.LABCHECK_WORKSPACE;
+const cfg = JSON.parse(document.getElementById("labcheck-workspace-config").textContent);
 const saveStatusEl = document.getElementById("save-status");
 const conflictEl = document.getElementById("conflict-banner");
 const outputEl = document.getElementById("output-panel");

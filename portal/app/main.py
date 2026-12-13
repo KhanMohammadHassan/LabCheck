@@ -136,9 +136,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     content={"detail": "Invalid Content-Length header."},
                 )
         response = await call_next(request)
+        # Defense-in-depth for direct loopback access; values intentionally
+        # identical to nginx so duplicate headers never conflict.
+        # Referrer-Policy is owned by nginx (same-origin) — deduped in M15-B.
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
-        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         return response
 
     def get_db() -> sqlite3.Connection:
@@ -606,7 +608,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             out = await worker.run_custom(user.id, ch, body.source_code, body.stdin_text)
         except ExecutionUnavailableError as exc:
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=exc.message)
+            raise HTTPException(status_code=exc.http_status, detail=exc.message)
 
         return {
             "compiled_ok": out.compiled_ok,
@@ -652,7 +654,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             grade = await worker.evaluate_submission(user.id, ch, body.source_code)
         except ExecutionUnavailableError as exc:
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=exc.message)
+            raise HTTPException(status_code=exc.http_status, detail=exc.message)
 
         now = utc_now_iso()
         with immediate_tx(conn):

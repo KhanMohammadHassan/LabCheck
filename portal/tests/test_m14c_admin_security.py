@@ -331,3 +331,10 @@ def test_m15b_proxy_ip_rate_limit_buckets(tmp_path: Path):
         json={"username": "ghost-other", "password": "WrongPass9999"},
     )
     assert r_other.status_code == 401, r_other.status_code
+
+    # Limiter memory pruning: expired keys swept once the map grows large.
+    lim = _auth.SlidingRateLimiter()
+    for i in range(5000):
+        lim._hits[f"old{i}"].append(0.0)  # long expired vs monotonic clock
+    lim.check("fresh-key", limit=10, window_sec=60)
+    assert len(lim._hits) < 100, len(lim._hits)

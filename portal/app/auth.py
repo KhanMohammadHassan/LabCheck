@@ -54,6 +54,15 @@ class SlidingRateLimiter:
                 detail="Too many requests. Please wait a moment and try again.",
             )
         dq.append(now)
+        # Opportunistic sweep so expired per-key deques don't accumulate
+        # unboundedly over long uptimes (M15-B/Gemini check #3 note).
+        if len(self._hits) > 4096:
+            for other_key in list(self._hits):
+                other = self._hits[other_key]
+                while other and other[0] < cutoff:
+                    other.popleft()
+                if not other:
+                    del self._hits[other_key]
 
 
 rate_limiter = SlidingRateLimiter()

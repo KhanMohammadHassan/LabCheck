@@ -17,6 +17,10 @@ from .config import Settings
 @dataclass(frozen=True)
 class ExecutionUnavailableError(Exception):
     message: str
+    # HTTP mapping: 503 = service unavailable (disabled/execd down);
+    # 409 = per-user busy (same-user concurrent job) — remapped in
+    # Gate M15-B so user double-clicks are not conflated with outages.
+    http_status: int = 503
 
 
 @dataclass(frozen=True)
@@ -94,7 +98,7 @@ class WorkerClient:
                 "Code execution is temporarily disabled until sandbox verification completes."
             )
         if user_id in self._active_users:
-            raise ExecutionUnavailableError("You already have an active execution in progress.")
+            raise ExecutionUnavailableError("You already have an active execution in progress.", http_status=409)
 
         self._active_users.add(user_id)
         try:
@@ -122,7 +126,7 @@ class WorkerClient:
                 "Code submission grading is temporarily disabled until sandbox verification completes."
             )
         if user_id in self._active_users:
-            raise ExecutionUnavailableError("You already have an active submission in progress.")
+            raise ExecutionUnavailableError("You already have an active submission in progress.", http_status=409)
 
         self._active_users.add(user_id)
         try:

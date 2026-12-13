@@ -111,7 +111,7 @@ def main() -> int:
           r_sub4.status_code == 200 and r_sub4.json().get("status") == "ACCEPTED",
           r_sub4.text[:160])
 
-    # Same-user concurrent submits: at most one in-flight (others 503 busy),
+    # Same-user concurrent submits: at most one in-flight (others 409 busy),
     # no 5xx, attempt numbering contiguous afterwards.
     outcomes: list = []
     lock = threading.Lock()
@@ -133,7 +133,7 @@ def main() -> int:
         t.join(timeout=180)
     codes = [c for c, _n in outcomes]
     check("same_user_concurrent_no_5xx",
-          len(outcomes) == 5 and all(c in (200, 503) for c in codes), str(codes))
+          len(outcomes) == 5 and all(c in (200, 409) for c in codes), str(codes))
     check("same_user_concurrent_serialized",
           codes.count(200) >= 1 and len({n for c, n in outcomes if c == 200}) == codes.count(200),
           str(outcomes))

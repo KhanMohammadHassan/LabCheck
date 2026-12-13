@@ -95,12 +95,6 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script>
-window.LABCHECK_WORKSPACE = {
-    challengeId: {{ challenge.id | tojson }},
-    userId: {{ user.id | tojson }},
-    csrfToken: {{ user.csrf_token | tojson }}
-};
-</script>
+<script type="application/json" id="labcheck-workspace-config">{"challengeId": {{ challenge.id | tojson }}, "userId": {{ user.id | tojson }}, "csrfToken": {{ user.csrf_token | tojson }}}</script>
 <script type="module" src="/static/workspace.js"></script>
 {% endblock %}

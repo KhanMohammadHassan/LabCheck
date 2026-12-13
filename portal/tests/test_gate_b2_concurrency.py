@@ -158,7 +158,7 @@ async def _run(tmp_path: Path) -> None:
             assert seen == [(200, 1), (200, 2), (200, 3)], (username, seen)
 
         # Phase B: concurrent submits — one per student plus a same-user
-        # double-submit race for student0. Busy rejections (503) are
+        # double-submit race for student0. Busy rejections (409) are
         # acceptable for the racing duplicate; 5xx / sqlite errors are not.
         async def submit_task(username: str):
             client = clients[username]
@@ -179,7 +179,7 @@ async def _run(tmp_path: Path) -> None:
         )
 
         for username, status_code, _no, _id, text in subs:
-            assert status_code in (200, 503), (username, status_code, text)
+            assert status_code in (200, 409), (username, status_code, text)
             lowered = text.lower()
             assert "sqlite" not in lowered and "operationalerror" not in lowered, text
         successes = [(u, no, aid) for (u, sc, no, aid, _t) in subs if sc == 200]
