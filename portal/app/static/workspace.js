@@ -44,11 +44,13 @@ async function initEditor(initialCode) {
     fallbackTextarea.value = initialCode;
     fallbackTextarea.addEventListener("input", onCodeChanged);
     try {
-        const [{ basicSetup, EditorView }, { cpp }] = await Promise.all([
-            import("/static/vendor/codemirror/codemirror.bundle.mjs"),
-            import("/static/vendor/codemirror/lang-cpp.bundle.mjs"),
-        ]);
-        containerEl.textContent = "";
+        // Single bundle only: separate bundles embed duplicate
+        // @codemirror/state instances and EditorView construction fails
+        // instanceof checks (found via Playwright, Gate M14-C).
+        const { basicSetup, EditorView, cpp } = await import(
+            "/static/vendor/codemirror/codemirror.bundle.mjs"
+        );
+        const host = document.createElement("div");
         editorView = new EditorView({
             doc: initialCode,
             extensions: [
@@ -62,10 +64,14 @@ async function initEditor(initialCode) {
                     if (u.docChanged) onCodeChanged();
                 }),
             ],
-            parent: containerEl,
+            parent: host,
         });
-    } catch (_) {
+        // Only swap out the textarea fallback after construction succeeds.
+        containerEl.replaceChildren(host);
+    } catch (err) {
         // Progressive enhancement: keep accessible textarea fallback
+        console.error("CodeMirror failed to load; using textarea fallback", err);
+        editorView = null;
     }
 }
 

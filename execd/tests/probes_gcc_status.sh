@@ -16,18 +16,36 @@ chmod 0777 "$WORK/out"  # shim runs as compiler uid 10002 and must write here
 cat > "$WORK/shim/gcc" <<'SHIM'
 #!/bin/sh
 {
-  echo "--- gcc shim ---"
+  echo "--- gcc shim (driver) ---"
   id
   grep -E '^(Uid|Gid|Groups|CapInh|CapPrm|CapEff|CapBnd|CapAmb|NoNewPrivs|Seccomp):' /proc/self/status
 } > /out/gcc_status.txt 2>&1
-exec /usr/bin/gcc "$@"
+/usr/bin/gcc "$@" &
+GPID=$!
+# Record credentials of EVERY compiler descendant (driver, cc1, as,
+# collect2, ld) while the compile runs (Gate M14-C/F1). pgrep-based
+# tree walk is far faster than scanning all of /proc.
+collect() {
+  echo "--- pid $1 ---"
+  grep -E '^(Name|PPid|Uid|Gid|Groups|Threads|CapInh|CapPrm|CapEff|CapBnd|CapAmb|NoNewPrivs|Seccomp):' "/proc/$1/status" 2>/dev/null
+  for c in $(pgrep -P "$1" 2>/dev/null); do collect "$c"; done
+}
+{
+  while kill -0 $GPID 2>/dev/null; do
+    collect $$
+    sleep 0.002
+  done
+} > /out/gcc_tree.txt 2>&1 &
+wait $GPID
+exit $?
 SHIM
 chmod +x "$WORK/shim/gcc"
 
-cat > "$WORK/job/solution.c" <<'EOF'
-#include <stdio.h>
-int main(void) { printf("hi\n"); return 0; }
-EOF
+{
+  echo '#include <stdio.h>'
+  for i in $(seq 1 2000); do echo "static int f$i(void){return $i;}"; done
+  echo 'int main(void){return f2000()==2000?0:1;}'
+} > "$WORK/job/solution.c"
 printf '' > "$WORK/job/stdin.txt"
 
 cat > "$WORK/buildctx/Dockerfile" <<'EOF'
@@ -58,5 +76,9 @@ docker run --rm --init --runtime=runsc --network none --read-only \
 
 echo "=== gcc child status (recorded by shim) ==="
 cat "$WORK/out/gcc_status.txt"
+echo "=== compiler descendant tree (unique Name/Uid/CapEff/NoNewPrivs tuples) ==="
+grep -E '^---|^Name:|^Uid:|^CapEff:|^NoNewPrivs:' "$WORK/out/gcc_tree.txt" 2>/dev/null | sort -u | head -40 || true
+echo "=== descendant names seen ==="
+grep '^Name:' "$WORK/out/gcc_tree.txt" 2>/dev/null | sort -u || true
 docker rmi labcheck-sandbox-gccprobe:local >/dev/null || true
 echo "GCC_STATUS_PROBE_DONE"

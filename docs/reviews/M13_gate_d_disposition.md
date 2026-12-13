@@ -134,3 +134,23 @@ and all suites green). Evidence: `docs/reports/2026-12-13_m14b.md`.
 Carried to M14-C/D: F1 descendant-tree proof, F2 execveat +
 malicious-artifact test, F7 boundary matrix completion, F9
 per-job NPROC isolation proof.
+
+## M14-C outcome (2026-12-13, implemented)
+
+F1 descendant-tree proof done (driver+cc1+as+collect2 at uid 10002,
+caps 0 — `probes_gcc_status.sh`). F2 done (`execve,execveat` trace =
+1 execve total; malicious ELF artifact graded FAILED as data).
+F9 done (3 concurrent fork bombs + benign contained; shared-UID
+policy documented in `docs/TRACEABILITY.md`). Admin/security suite
+green (403 matrix, invite lifecycle, disable revocation, kill-switch
+persistence, CSRF, login/exec rate limits, isolation, XSS transport +
+zero-innerHTML audit assertion). Playwright journey ALL PASS in real
+Chrome (register→dashboard→workspace→autosave→Run→Submit ACCEPTED→
+history→reload-restore→logout), zero console errors — found & fixed
+three frontend bugs (CodeMirror dual-bundle duplication →
+single esbuild bundle + detached-construction fallback logic;
+invalid username `pattern` regex under Chrome v-mode; missing
+favicon). Evidence: `docs/reports/2026-12-13_m14c.md`,
+`docs/TRACEABILITY.md`. Remaining carried: F7 boundary-matrix
+completion (partially covered), M14-D load/backup/restore, then
+release-candidate re-review. Execution remains disabled.

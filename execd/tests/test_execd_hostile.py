@@ -587,6 +587,19 @@ def main() -> int:
           all(r.get("ok") is True for r in burst) and "sq=49" in run_stdout(burst[3]),
           f"oks={[r.get('ok') for r in burst]}")
 
+    # --- Gate M14-C/F9: per-job NPROC isolation (3 fork bombs + benign) ---
+    t0 = time.monotonic()
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs9 = [ex.submit(run_payload, FORK_BOMB) for _ in range(3)] + [
+            ex.submit(run_payload, VALID_SQUARE, "9\n")
+        ]
+        burst9 = [f.result(timeout=120) for f in futs9]
+    check("nproc_isolation_concurrent_fork_bombs",
+          all(r.get("ok") is True for r in burst9)
+          and "sq=81" in run_stdout(burst9[3])
+          and time.monotonic() - t0 < 60,
+          f"wall={time.monotonic() - t0:.1f}s oks={[r.get('ok') for r in burst9]}")
+
     # --- Gate B2: dual-stream flood on the largest bundle (EXP03-Q03, 12 tests) ---
     resp = evaluate_payload(DUAL_STREAM_FLOOD, "EXP03-Q03")
     stage1 = resp.get("stage1", {})
