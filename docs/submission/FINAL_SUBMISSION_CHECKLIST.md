@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Mandatory 8-Section Professor Report Format (`docs/submission/LabCheck_Mini_Project_Report.docx` & `.md`)
+## 2. Mandatory 8-Section Professor Report Format (`docs/submission/LabCheck_Mini_Project_Report.md`)
 
 Verify exact heading titles and exact sequence matching `Mini-project Report.docx.pdf`:
 
@@ -66,7 +66,7 @@ All PNGs captured from genuine X11 `xterm` (`80x24`, `70x20`, `112x32`) running 
 
 ## 5. Document Layout, Viva Readiness & Archive Packaging
 
-- [x] Every page of [LabCheck_Mini_Project_Report.docx](LabCheck_Mini_Project_Report.docx) converted via LibreOffice to PDF/PNG and visually audited for zero blank pages, crisp table borders, readable screenshots, and proper A4 margins/headers/page numbers.
+- [ ] Optional: Export [LabCheck_Mini_Project_Report.md](LabCheck_Mini_Project_Report.md) to DOCX/PDF and visually audit every page for zero blank pages, crisp table borders, readable screenshots, and proper A4 margins/headers/page numbers.
 - [x] [VIVA_PROGRAM_LOGIC_STUDY_SHEET.md](VIVA_PROGRAM_LOGIC_STUDY_SHEET.md) reviewed (Parts A–F, `40` viva Q&As, 6 FE1VSEC1 syllabus module mappings, module logic sheet, and live demo script).
 - [x] Local academic ZIP bundle (`docs/submission/LabCheck_Academic_Submission_Package.zip`, excluded from Git via `.gitignore`) generated for offline college handoff.
-- [ ] Optional: Export `LabCheck_Mini_Project_Report.docx` to hardcopy/PDF after filling Group Number, Faculty Guide, and Submission Date.
+- [ ] Optional: Export `LabCheck_Mini_Project_Report.md` to hardcopy/PDF after filling Group Number, Faculty Guide, and Submission Date.

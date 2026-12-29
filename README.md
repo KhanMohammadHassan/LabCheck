@@ -191,7 +191,7 @@ LabCheck/
     ├── ARCHITECTURE.md           # Concise plain-language overview of every C module
     ├── M7_COMPLETION_REPORT.md   # Final M7 visual overhaul & verification report
     ├── m7_screenshots/           # Captured X11 PNG screenshots & PTY frame logs
-    └── submission/               # Academic mini-project report (.docx/.md), code appendix, viva guide & checklist
+    └── submission/               # Academic mini-project report (.md), code appendix, viva guide & checklist
 ```
 
 ---
@@ -237,7 +237,7 @@ Developed by **First Year Engineering, Division E, Semester I (AY 2026–27)** �
 ### Documentation Index
 
 - [Architecture Overview](docs/ARCHITECTURE.md)
-- [Mini-Project Report (DOCX)](docs/submission/LabCheck_Mini_Project_Report.docx) | [Markdown Report](docs/submission/LabCheck_Mini_Project_Report.md)
+- [Mini-Project Report (Markdown)](docs/submission/LabCheck_Mini_Project_Report.md)
 - [Complete C11 Source Code Appendix](docs/submission/LabCheck_Source_Code_Appendix.md)
 - [Viva & Program Logic Study Sheet](docs/submission/VIVA_PROGRAM_LOGIC_STUDY_SHEET.md)
 - [Final Submission Checklist](docs/submission/FINAL_SUBMISSION_CHECKLIST.md)
