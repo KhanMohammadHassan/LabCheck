@@ -6,14 +6,11 @@
 
 ---
 
-## 1. Mandatory Team & Academic Placeholders (Fill Before Printing/PDF Export)
+## 1. Mandatory Academic Placeholders (Fill Before Printing/PDF Export)
 
 - [x] Official Institution, Course (`C Programming for Problem Solving`), Code (`FE1VSEC1`), AY (`2026–27`), Class (`First Year Engineering`), Division (`E`), and Semester (`I`) match XIE guidelines exactly.
 - [x] Exact student roster verified with zero alterations:
   - `05` — **Khan Hassan**
-  - `45` — **Jatin M. Kambli**
-  - `27` — **Archit Sameer Mhatre**
-  - `42` — **Mayank L. Jadhav**
 - [ ] **Fill manually before submission:** Mini-project Group Number (currently marked `[To be filled]`).
 - [ ] **Fill manually before submission:** Faculty Guide / Faculty Name (currently marked `[To be filled]`).
 - [ ] **Fill manually before submission:** Date of Submission (currently marked `[To be filled]`).
@@ -70,6 +67,6 @@ All PNGs captured from genuine X11 `xterm` (`80x24`, `70x20`, `112x32`) running 
 ## 5. Document Layout, Viva Readiness & Archive Packaging
 
 - [x] Every page of [LabCheck_Mini_Project_Report.docx](LabCheck_Mini_Project_Report.docx) converted via LibreOffice to PDF/PNG and visually audited for zero blank pages, crisp table borders, readable screenshots, and proper A4 margins/headers/page numbers.
-- [x] [VIVA_PROGRAM_LOGIC_STUDY_SHEET.md](VIVA_PROGRAM_LOGIC_STUDY_SHEET.md) reviewed by all 4 team members (Parts A–F, `40` viva Q&As, 6 FE1VSEC1 syllabus module mappings, module logic sheet, and live demo script).
+- [x] [VIVA_PROGRAM_LOGIC_STUDY_SHEET.md](VIVA_PROGRAM_LOGIC_STUDY_SHEET.md) reviewed (Parts A–F, `40` viva Q&As, 6 FE1VSEC1 syllabus module mappings, module logic sheet, and live demo script).
 - [x] Local academic ZIP bundle (`docs/submission/LabCheck_Academic_Submission_Package.zip`, excluded from Git via `.gitignore`) generated for offline college handoff.
 - [ ] Optional: Export `LabCheck_Mini_Project_Report.docx` to hardcopy/PDF after filling Group Number, Faculty Guide, and Submission Date.

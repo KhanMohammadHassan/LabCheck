@@ -8,14 +8,11 @@
 **Faculty Guide / Faculty Name:** `[To be filled]`  
 **Date of Submission:** `[To be filled]`
 
-### Project Group Members
+### Project Author
 
 | Roll No. | Student Name |
 |---:|---|
 | 05 | Khan Hassan |
-| 45 | Jatin M. Kambli |
-| 27 | Archit Sameer Mhatre |
-| 42 | Mayank L. Jadhav |
 
 ---
 
@@ -31,9 +28,6 @@
 | Roll No. | Student Name | On-time Submission (5) | Program Logic Knowledge (10) | Demonstration (5) | Total (20) | Signature of Faculty |
 |---:|---|---:|---:|---:|---:|---|
 | 05 | Khan Hassan | | | | | |
-| 45 | Jatin M. Kambli | | | | | |
-| 27 | Archit Sameer Mhatre | | | | | |
-| 42 | Mayank L. Jadhav | | | | | |
 
 > *Note: The 20-mark XIE mini-project evaluation rubric above is completely distinct from LabCheck's internal `10` practice marks awarded per challenge inside the application (`210` total across 21 bundles).*
 

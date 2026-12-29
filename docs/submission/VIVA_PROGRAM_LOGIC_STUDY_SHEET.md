@@ -2,9 +2,9 @@
 
 **Project:** LabCheck: Local C Programming Practice and Automated Evaluation System  
 **Course:** C Programming for Problem Solving (`FE1VSEC1`) — XIE, First Year Engineering, Div `E`, Sem `I`, AY `2026–27`  
-**Group Members:** Khan Hassan (`05`), Jatin M. Kambli (`45`), Archit Sameer Mhatre (`27`), Mayank L. Jadhav (`42`)  
+**Author:** Khan Hassan (`05`)
 
-> **How to use this sheet before the viva:** Read Part A cleanly until you can deliver the pitch without notes, review Part B to connect every syllabus chapter to both the 21 practice questions and our own C codebase, practise at least 10 Q&As from Part C + Part D per team member, and rehearse Part F's 4-minute terminal demo once on Linux.
+> **How to use this sheet before the viva:** Read Part A cleanly until you can deliver the pitch without notes, review Part B to connect every syllabus chapter to both the 21 practice questions and our own C codebase, practise at least 10 Q&As from Part C + Part D, and rehearse Part F's 4-minute terminal demo once on Linux.
 
 ---
 
@@ -164,7 +164,7 @@ Each test case executes inside a freshly created `<temp_root>/work/` directory. 
 The supplied syllabus Exchange/Selection sort in the course material is not stable when two records share identical CET marks. As locked in the LabCheck engineering specification, test inputs use strictly distinct CET marks so tie-ordering does not unfairly reject valid beginner sort implementations.
 
 **Q34. What is the difference between LabCheck's `10` marks per challenge and XIE's `20`-mark Mini-Project Rubric?**  
-Inside LabCheck, each of the 21 challenges awards `0–10` **automated practice marks** (`210` total across the bank) purely to help students measure coding accuracy. Separately, the XIE college evaluation sheet grades the entire student team out of **`20` marks**: `5` (On-time Submission) + `10` (Program Logic Knowledge) + `5` (Demonstration). The two scales are completely independent.
+Inside LabCheck, each of the 21 challenges awards `0–10` **automated practice marks** (`210` total across the bank) purely to help students measure coding accuracy. Separately, the XIE college evaluation sheet grades the student out of **`20` marks**: `5` (On-time Submission) + `10` (Program Logic Knowledge) + `5` (Demonstration). The two scales are completely independent.
 
 ---
 

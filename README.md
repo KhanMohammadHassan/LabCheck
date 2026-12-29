@@ -228,14 +228,11 @@ Aligned with **C Programming for Problem Solving (`FE1VSEC1`)** — **Xavier Ins
 
 ---
 
-## Contributors & Documentation
+## Author & Documentation
 
 Developed by **First Year Engineering, Division E, Semester I (AY 2026–27)** — **Xavier Institute of Engineering (XIE), Mahim, Mumbai**:
 
 - **Khan Hassan** (Roll No. `05`)
-- **Jatin M. Kambli** (Roll No. `45`)
-- **Archit Sameer Mhatre** (Roll No. `27`)
-- **Mayank L. Jadhav** (Roll No. `42`)
 
 ### Documentation Index
 
