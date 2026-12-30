@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | LabCheck{% endblock %}
+{% block content %}
+<section style="margin-top:20px;">
+    <div class="row" style="justify-content:space-between;">
+        <div>
+            <h1 style="margin:0;">Practical Dashboard</h1>
+            <p class="muted" style="margin:4px 0 0;">Select a challenge to read the task, write C11 code, and submit for evaluation.</p>
+        </div>
+        <a id="resume-cta" href="#" class="btn btn-primary" hidden>Resume Work</a>
+    </div>
+
+    <div id="exec-banner" class="alert alert-warn" hidden></div>
+
+    <div class="stats-grid">
+        <div class="card">
+            <div class="muted">Challenges Solved</div>
+            <div class="stat-val" id="stat-solved">--</div>
+        </div>
+        <div class="card">
+            <div class="muted">Best Practice Marks (Internal)</div>
+            <div class="stat-val" id="stat-marks">--</div>
+        </div>
+        <div class="card">
+            <div class="muted">Cohort</div>
+            <div class="stat-val" style="font-size:1.15rem;">{{ user.cohort or "General" }}</div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-bottom:12px;">
+        <label style="flex:1; min-width:220px;">
+            Search
+            <input type="search" id="filter-q" placeholder="Filter by ID or title...">
+        </label>
+        <label>
+            Status
+            <select id="filter-status">
+                <option value="all">All</option>
+                <option value="remaining">Remaining</option>
+                <option value="accepted">Solved</option>
+            </select>
+        </label>
+    </div>
+
+    <div id="challenge-list" class="challenge-grid">
+        <div class="card muted">Loading challenges...</div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/dashboard.js"></script>
+{% endblock %}

@@ -1,15 +1,33 @@
+/* Privilege-drop helpers (setgroups/setresgid/setresuid) are exposed by
+ * glibc under _GNU_SOURCE/_DEFAULT_SOURCE, which the project-wide
+ * -D_POSIX_C_SOURCE=200809L does not enable. Scope the wider feature set
+ * to this translation unit only; other files keep strict POSIX visibility.
+ * (_GNU_SOURCE specifically gates setresuid/setresgid on glibc.) */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1
+#endif
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE 1
+#endif
+#ifndef _XOPEN_SOURCE
+#define _XOPEN_SOURCE 700
+#endif
+
 #include "process_runner.h"
 
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <grp.h>
 #include <limits.h>
+#include <linux/capability.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -229,12 +247,116 @@ static int apply_rlimit(int resource, rlim_t val)
     return setrlimit(resource, &rl);
 }
 
+/* Fork/thread-bomb supervision for dropped-UID runs: gVisor (systrap)
+ * does not fail fork() cleanly at resource exhaustion — the sentry can
+ * die creating host threads at the cgroup pids wall (verified live).
+ * The worker therefore counts the dropped UID's tasks in /proc on each
+ * wait poll and kills the process group itself past this threshold,
+ * reported as a timeout. Legit lab programs use 1-2 tasks. */
+#define LABCHECK_DROP_MAX_TASKS 32
+
+static int count_tasks_for_uid(uid_t want_uid)
+{
+    DIR *proc = opendir("/proc");
+    struct dirent *de;
+    int count = 0;
+
+    if (proc == NULL) {
+        return -1;
+    }
+    while ((de = readdir(proc)) != NULL) {
+        char path[320];
+        char line[256];
+        FILE *f;
+        uid_t ruid = (uid_t)-1;
+
+        if (de->d_name[0] < '0' || de->d_name[0] > '9') {
+            continue;
+        }
+        if (snprintf(path, sizeof(path), "/proc/%s/status", de->d_name) >= (int)sizeof(path)) {
+            continue;
+        }
+        f = fopen(path, "r");
+        if (f == NULL) {
+            continue;
+        }
+        {
+            long threads = 1;
+
+            while (fgets(line, sizeof(line), f) != NULL) {
+                if (strncmp(line, "Uid:", 4) == 0) {
+                    unsigned int parsed = 0;
+                    if (sscanf(line + 4, "%u", &parsed) == 1) {
+                        ruid = (uid_t)parsed;
+                    }
+                } else if (strncmp(line, "Threads:", 8) == 0) {
+                    long parsed_threads = 1;
+                    if (sscanf(line + 8, "%ld", &parsed_threads) == 1 && parsed_threads > 0) {
+                        threads = parsed_threads;
+                    }
+                }
+            }
+            (void)fclose(f);
+            if (ruid == want_uid) {
+                count += (int)threads;
+            }
+        }
+    }
+    (void)closedir(proc);
+    return count;
+}
+
+/* Unconditional UID-wide reap after every dropped-UID test (Gate D2/B2):
+ * a setsid() child escapes the process group and would otherwise survive
+ * exit(0) into the next test in the same compile-once container (verified
+ * live). A short-lived helper drops to the student UID and kill(-1)sigkills
+ * every task that UID may signal; the parent then verifies /proc is clean
+ * for that UID (counting threads) before the next test may start. */
+static int reap_uid_survivors(uid_t uid, gid_t gid)
+{
+    for (int attempt = 0; attempt < 2; attempt++) {
+        pid_t helper;
+        int st = 0;
+
+        if (count_tasks_for_uid(uid) == 0) {
+            return 0;
+        }
+        helper = fork();
+        if (helper == 0) {
+            if (setgroups(0, NULL) != 0 ||
+                setresgid(gid, gid, gid) != 0 ||
+                setresuid(uid, uid, uid) != 0) {
+                _exit(126);
+            }
+            (void)kill(-1, SIGKILL);
+            _exit(0);
+        }
+        if (helper < 0) {
+            return -1;
+        }
+        while (waitpid(helper, &st, 0) == -1 && errno == EINTR) {
+        }
+        for (int i = 0; i < 100; i++) {
+            struct timespec ts;
+
+            if (count_tasks_for_uid(uid) == 0) {
+                return 0;
+            }
+            ts.tv_sec = 0;
+            ts.tv_nsec = 5000000L;
+            (void)nanosleep(&ts, NULL);
+        }
+    }
+    return count_tasks_for_uid(uid) == 0 ? 0 : -1;
+}
+
 static int wait_child_with_timeout(pid_t pid,
                                    long timeout_ms,
                                    const struct timespec *t_start,
                                    int *out_status,
                                    bool *out_timed_out,
-                                   long *out_elapsed_ms)
+                                   long *out_elapsed_ms,
+                                   uid_t count_uid)
 {
     struct timespec deadline = *t_start;
     int status = 0;
@@ -257,6 +379,33 @@ static int wait_child_with_timeout(pid_t pid,
                 continue;
             }
             return -1;
+        }
+
+        if (count_uid != 0 && count_tasks_for_uid(count_uid) > LABCHECK_DROP_MAX_TASKS) {
+            *out_timed_out = true;
+            if (kill(-pid, SIGKILL) != 0 && errno != ESRCH) {
+                while (waitpid(pid, &status, 0) == -1 && errno == EINTR) {
+                }
+                return -1;
+            }
+            for (;;) {
+                pid_t reaped = waitpid(pid, &status, 0);
+                if (reaped == pid) {
+                    break;
+                }
+                if (reaped == -1 && errno == EINTR) {
+                    continue;
+                }
+                return -1;
+            }
+            {
+                struct timespec t_end;
+                if (clock_gettime(CLOCK_MONOTONIC, &t_end) == 0) {
+                    *out_elapsed_ms = elapsed_ms_between(t_start, &t_end);
+                }
+            }
+            *out_status = status;
+            return 0;
         }
 
         struct timespec now;
@@ -592,6 +741,8 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
     int output_limit_bytes;
     int max_open_fds;
     uint64_t mem_limit_bytes;
+    uid_t run_uid;
+    gid_t run_gid;
     rlim_t rlim_as;
     rlim_t rlim_fsize;
     rlim_t rlim_nofile;
@@ -645,8 +796,21 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
         }
     }
 
+    /* Privilege-drop requests are fail-closed: a non-root caller can never
+     * satisfy a drop, and uid/gid must be specified as a consistent pair. */
+    if ((req->run_uid == 0) != (req->run_gid == 0)) {
+        out_result->infra_error = true;
+        return -1;
+    }
+    if (req->run_uid != 0 && geteuid() != 0) {
+        out_result->infra_error = true;
+        return -1;
+    }
+
     memcpy(bin_buf, req->binary_path, strlen(req->binary_path) + 1U);
     memcpy(parent_buf, req->temp_parent_dir, strlen(req->temp_parent_dir) + 1U);
+    run_uid = req->run_uid;
+    run_gid = req->run_gid;
 
     timeout_ms = (req->limits.timeout_ms > 0) ? (long)req->limits.timeout_ms
                                               : (long)LABCHECK_DEFAULT_TIMEOUT_MS;
@@ -697,6 +861,14 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
     }
 
     if (mkdir(capture_dir, 0700) != 0 || mkdir(work_dir, 0700) != 0) {
+        out_result->infra_error = true;
+        goto cleanup;
+    }
+
+    /* When the child will drop privileges, hand it ownership of its own
+     * work/ directory; capture/ stays parent-only (the child reaches its
+     * stdout/stderr through inherited file descriptors, not paths). */
+    if (run_uid != 0 && chown(work_dir, run_uid, run_gid) != 0) {
         out_result->infra_error = true;
         goto cleanup;
     }
@@ -788,7 +960,72 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
             _exit(126);
         }
 
-        (void)execv(bin_buf, argv);
+        /* Optional fail-closed privilege drop (sandbox Stage 1 only).
+         * Parent validation already guaranteed run_uid/run_gid are a
+         * consistent pair and that this process started as root, so any
+         * failure here aborts before exec rather than running privileged. */
+        if (run_uid != 0) {
+            uid_t ruid_v = 0, euid_v = 0, suid_v = 0;
+            gid_t rgid_v = 0, egid_v = 0, sgid_v = 0;
+            char home_var[LABCHECK_DIR_MAX + 16];
+            char tmpdir_var[LABCHECK_DIR_MAX + 16];
+            char *const envp[] = {
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                home_var,
+                tmpdir_var,
+                "LANG=C.UTF-8",
+                "LC_ALL=C.UTF-8",
+                NULL
+            };
+
+            (void)snprintf(home_var, sizeof(home_var), "HOME=%s", work_dir);
+            (void)snprintf(tmpdir_var, sizeof(tmpdir_var), "TMPDIR=%s", work_dir);
+            (void)prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
+            if (setgroups(0, NULL) != 0 ||
+                setresgid(run_gid, run_gid, run_gid) != 0 ||
+                setresuid(run_uid, run_uid, run_uid) != 0) {
+                int e = errno;
+                fail_msg = "labcheck: child privilege drop failed\n";
+                (void)write_all_fd(STDERR_FILENO, fail_msg, strlen(fail_msg));
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(126);
+            }
+            if (getresuid(&ruid_v, &euid_v, &suid_v) != 0 ||
+                getresgid(&rgid_v, &egid_v, &sgid_v) != 0 ||
+                ruid_v != run_uid || euid_v != run_uid || suid_v != run_uid ||
+                rgid_v != run_gid || egid_v != run_gid || sgid_v != run_gid) {
+                int e = EPERM;
+                fail_msg = "labcheck: child privilege drop unverified\n";
+                (void)write_all_fd(STDERR_FILENO, fail_msg, strlen(fail_msg));
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(126);
+            }
+            (void)prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0);
+            (void)umask(0077);
+            /* Cap student processes/threads for the dropped UID so a fork
+             * bomb fails fork() cleanly here instead of exhausting the
+             * runtime (verified: under gVisor --pids-limit alone lets the
+             * sentry die at thread creation). 32 is far above any legit
+             * single-file C11 lab program. Fail closed if unsupported. */
+            {
+                struct rlimit nproc_lim;
+
+                nproc_lim.rlim_cur = 32;
+                nproc_lim.rlim_max = 32;
+                if (setrlimit(RLIMIT_NPROC, &nproc_lim) != 0) {
+                    int e = errno;
+                    fail_msg = "labcheck: child nproc limit failed\n";
+                    (void)write_all_fd(STDERR_FILENO, fail_msg, strlen(fail_msg));
+                    (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                    _exit(126);
+                }
+            }
+            /* Allowlist environment via execve below (Gate D2/B5): no
+             * inherited LD_*, GCONV_PATH, MALLOC_TRACE or runtime vars. */
+            (void)execve(bin_buf, argv, envp);
+        } else {
+            (void)execv(bin_buf, argv);
+        }
         {
             int e = errno;
             const char *prefix = "labcheck: execv failed: ";
@@ -843,9 +1080,19 @@ int process_runner_run(const ProcessRunRequest *req, ProcessRunResult *out_resul
         goto cleanup;
     }
 
-    if (wait_child_with_timeout(pid, timeout_ms, &t_start, &status, &timed_out, &elapsed_ms) != 0) {
-        out_result->infra_error = true;
-        goto cleanup;
+    {
+        int wait_rc = wait_child_with_timeout(pid, timeout_ms, &t_start, &status, &timed_out, &elapsed_ms, run_uid);
+
+        /* Reap before reading streams/artifacts so a survivor cannot tamper
+         * with captured outputs and cannot leak into the next batch test. */
+        if (run_uid != 0 && reap_uid_survivors(run_uid, run_gid) != 0) {
+            out_result->infra_error = true;
+            goto cleanup;
+        }
+        if (wait_rc != 0) {
+            out_result->infra_error = true;
+            goto cleanup;
+        }
     }
 
     out_result->elapsed_ms = elapsed_ms;

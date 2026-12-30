@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign In | LabCheck{% endblock %}
+{% block content %}
+<section class="card auth-wrap">
+    <h1>Sign in to LabCheck</h1>
+    <p class="muted">C Programming Practice Lab ({{ challenges_count }} challenges available). No Linux or terminal setup required.</p>
+    <div id="auth-error" class="alert alert-err" hidden></div>
+    <form id="login-form" class="stack">
+        <label>
+            Username or Email
+            <input type="text" name="username" required autocomplete="username">
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+    <p class="muted" style="margin-top:16px;">New here? <a href="/register">Create your account</a>.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/login.js"></script>
+{% endblock %}

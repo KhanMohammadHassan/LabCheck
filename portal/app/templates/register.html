@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Create Account | LabCheck{% endblock %}
+{% block content %}
+<section class="card auth-wrap">
+    <h1>Create Student Account</h1>
+    <p class="muted">Create your account to access LabCheck challenges — no invitation code needed.</p>
+    <div id="reg-error" class="alert alert-err" hidden></div>
+    <form id="reg-form" class="stack">
+        <label>
+            Username (letters, numbers, _, ., -)
+            <input type="text" name="username" required pattern="[A-Za-z0-9._\-]{3,40}" autocomplete="username">
+        </label>
+        <label>
+            Full Name
+            <input type="text" name="display_name" required maxlength="80">
+        </label>
+        <label>
+            Email (optional)
+            <input type="email" name="email" autocomplete="email">
+        </label>
+        <label>
+            Roll Number (optional)
+            <input type="text" name="roll_no" maxlength="32">
+        </label>
+        <label>
+            Password (minimum 10 characters)
+            <input type="password" name="password" required minlength="10" autocomplete="new-password">
+        </label>
+        <button type="submit" class="btn-primary">Create Account</button>
+    </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/register.js"></script>
+{% endblock %}

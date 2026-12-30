@@ -1,0 +1,70 @@
+# LabCheck portal nginx site (M15-B funnel phase, 2026-12-13)
+# Install: sudo cp portal/nginx/labcheck-portal.site /etc/nginx/sites-available/labcheck-portal
+#          sudo nginx -t && sudo systemctl reload nginx
+# Origin binds LOOPBACK ONLY: ingress arrives only from local proxies
+# (cloudflared or tailscaled funnel, both loopback peers) plus SSR/local
+# admin via SSH tunnel. Direct LAN/Tailscale access to :80 is refused by
+# the bind itself.
+# Real-IP strategy is phase-specific — flip real_ip_header when the
+# ingress changes:
+#   * Funnel phase (current): real_ip_header X-Forwarded-For. Funnel
+#     appends the true visitor IP rightmost; recursive processing
+#     extracts it. CF-Connecting-IP must NOT be trusted in this phase
+#     (funnel does not strip client-supplied CF headers -> bucket spoofing).
+#   * Cloudflare phase: real_ip_header CF-Connecting-IP (cloudflared
+#     overwrites it with the visitor IP). See git history / M15-B packet.
+# set_real_ip_from trusts only loopback peers in both phases.
+# Public admin block: funnel injects Tailscale-Funnel-Request: ?1 on
+# internet traffic (absent for SSH-loopback/tailnet traffic). Admin
+# paths return 403 on funnel traffic; admin stays reachable via SSH
+# tunnel / private tailnet only while funnel is public.
+server {
+    listen 127.0.0.1:80;
+    listen [::1]:80;
+    server_name _;
+    server_tokens off;
+
+    set_real_ip_from 127.0.0.1;
+    set_real_ip_from ::1;
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    client_max_body_size 256k;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "same-origin" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" always;
+
+    include /etc/nginx/labcheck-sessions/*.conf;
+
+    # Admin surfaces are never public (Gemini M15-B funnel condition).
+    # Regex location: evaluated before prefix locations for matches.
+    location ~ ^/(admin|api/admin)(/|$) {
+        if ($http_tailscale_funnel_request != "") {
+            return 403;
+        }
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 120s;
+        proxy_read_timeout 120s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 120s;
+        proxy_read_timeout 120s;
+    }
+}

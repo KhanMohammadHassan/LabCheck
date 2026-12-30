@@ -819,6 +819,7 @@ int evaluator_evaluate_submission(const Challenge *challenge,
     out_result->max_marks = challenge->marks;
     out_result->total_tests = challenge->test_count;
 
+    memset(&creq, 0, sizeof(creq));
     creq.source_path = source_path;
     creq.output_path = binary_path;
     creq.diag_dir = work_root_dir;

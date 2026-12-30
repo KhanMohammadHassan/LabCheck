@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin Console | LabCheck{% endblock %}
+{% block content %}
+<section style="margin:20px 0;" class="stack">
+    <div class="row" style="justify-content:space-between;">
+        <h1>Instructor / Admin Console</h1>
+        <button type="button" id="toggle-exec-btn" class="btn-danger" data-csrf="{{ user.csrf_token }}">Loading...</button>
+    </div>
+
+    <div class="card stack">
+        <h2 style="margin:0;">Create Student Invite</h2>
+        <form id="invite-form" class="row">
+            <input type="text" name="cohort" placeholder="Cohort (optional, e.g. FE-E-2026)">
+            <input type="number" name="max_uses" value="1" min="1" max="500" style="width:110px;">
+            <input type="text" name="note" placeholder="Note">
+            <button type="submit" class="btn-primary">Generate Invite</button>
+        </form>
+        <div id="invite-result" class="alert alert-pass" hidden></div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0;">Users</h2>
+        <table class="clean">
+            <thead><tr><th>Username</th><th>Name</th><th>Cohort</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="users-tbody"></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/admin.js"></script>
+{% endblock %}

@@ -30,9 +30,14 @@ VERIFY_SRCS := \
 	$(SRC_DIR)/verify_main.c \
 	$(CORE_SRCS)
 
-CORE_OBJS   := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(CORE_SRCS))
-APP_OBJS    := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(APP_SRCS))
-VERIFY_OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(VERIFY_SRCS))
+EVAL_WORKER_SRCS := \
+	$(SRC_DIR)/eval_worker_main.c \
+	$(CORE_SRCS)
+
+CORE_OBJS        := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(CORE_SRCS))
+APP_OBJS         := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(APP_SRCS))
+VERIFY_OBJS      := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(VERIFY_SRCS))
+EVAL_WORKER_OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(EVAL_WORKER_SRCS))
 
 # Independent module test binaries (subsequent milestones add test-runner,
 # test-evaluator, test-storage, and test-editor and append them to `test`).
@@ -63,12 +68,13 @@ TEST_APP_BIN        := $(BUILD_DIR)/test_app
 TEST_MAIN_OBJS      := $(OBJ_DIR)/unit/test_main.o
 TEST_MAIN_BIN       := $(BUILD_DIR)/test_main
 
-APP_BIN    := $(BUILD_DIR)/labcheck
-VERIFY_BIN := $(BUILD_DIR)/verify_challenges
+APP_BIN         := $(BUILD_DIR)/labcheck
+VERIFY_BIN      := $(BUILD_DIR)/verify_challenges
+EVAL_WORKER_BIN := $(BUILD_DIR)/labcheck_eval_worker
 
 HEADERS := $(wildcard $(INC_DIR)/*.h)
 
-.PHONY: all test test-challenge test-compiler test-runner test-evaluator test-storage test-editor test-editor-manual test-verifier test-app test-main verify-challenges headers-check clean
+.PHONY: all eval-worker test test-challenge test-compiler test-runner test-evaluator test-storage test-editor test-editor-manual test-verifier test-app test-main verify-challenges headers-check clean
 
 all: $(APP_BIN)
 
@@ -81,6 +87,12 @@ verify-challenges: $(VERIFY_BIN)
 $(VERIFY_BIN): $(VERIFY_OBJS)
 	@mkdir -p "$(dir $@)"
 	$(CC) $(LDFLAGS) -o "$@" $(VERIFY_OBJS) -lm
+
+eval-worker: $(EVAL_WORKER_BIN)
+
+$(EVAL_WORKER_BIN): $(EVAL_WORKER_OBJS)
+	@mkdir -p "$(dir $@)"
+	$(CC) $(LDFLAGS) -o "$@" $(EVAL_WORKER_OBJS) -lm
 
 # Run all unit-test suites currently implemented at this milestone.
 test: test-challenge test-compiler test-runner test-evaluator test-storage test-editor test-verifier test-app test-main
@@ -182,7 +194,7 @@ headers-check:
 
 clean:
 	rm -f "$(OBJ_DIR)"/*.o "$(OBJ_DIR)/unit"/*.o "$(OBJ_DIR)/mocks"/*.o
-	rm -f "$(APP_BIN)" "$(VERIFY_BIN)" "$(TEST_CHALLENGE_BIN)" \
+	rm -f "$(APP_BIN)" "$(VERIFY_BIN)" "$(EVAL_WORKER_BIN)" "$(TEST_CHALLENGE_BIN)" \
 		"$(TEST_COMPILER_BIN)" "$(TEST_RUNNER_BIN)" \
 		"$(TEST_EVALUATOR_BIN)" "$(TEST_STORAGE_BIN)" "$(TEST_EDITOR_BIN)" \
 		"$(TEST_VERIFIER_BIN)" "$(TEST_APP_BIN)" "$(TEST_MAIN_BIN)" \

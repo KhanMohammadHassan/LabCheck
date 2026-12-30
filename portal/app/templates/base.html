@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LabCheck{% endblock %}</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="container topbar">
+        <a href="/" class="brand">Lab<span>Check</span></a>
+        <nav class="nav-links" aria-label="Primary navigation">
+            {% if user %}
+                <a href="/dashboard">Dashboard</a>
+                <a href="/help">Help</a>
+                {% if user.role == "admin" %}
+                    <a href="/admin">Admin</a>
+                {% endif %}
+                <span class="nav-user">{{ user.display_name }} ({{ user.username }})</span>
+                <button type="button" id="logout-btn" data-csrf="{{ user.csrf_token }}">Sign Out</button>
+            {% else %}
+                <a href="/login">Sign In</a>
+                <a href="/register">Register</a>
+                <a href="/help">Help</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <script src="/static/logout.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

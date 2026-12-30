@@ -1,0 +1,34 @@
+[Unit]
+Description=LabCheck execution broker (labcheck-execd)
+Documentation=file:///opt/labcheck-execd/README.md
+After=docker.service network.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+Group=labcheck-web
+WorkingDirectory=/opt/labcheck-execd
+Environment=PYTHONUNBUFFERED=1
+Environment=LABCHECK_CHALLENGES_DIR=/home/labadmin/LabCheck/data/challenges
+Environment=LABCHECK_EXEC_ROOT=/run/labcheck-jobs
+Environment=LABCHECK_SANDBOX_IMAGE=labcheck-sandbox:local
+Environment=LABCHECK_SANDBOX_RUNTIME=runsc
+ExecStart=/usr/bin/python3 /opt/labcheck-execd/labcheck_execd.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+RuntimeDirectory=labcheck-execd
+RuntimeDirectoryMode=0750
+UMask=0007
+LimitNOFILE=4096
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectHome=false
+ProtectSystem=false
+
+[Install]
+WantedBy=multi-user.target

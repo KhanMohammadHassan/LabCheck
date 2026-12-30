@@ -1,14 +1,30 @@
+/* GCC-child privilege drop (setgroups/setresuid, execvpe) needs GNU
+ * visibility; the project-wide -D_POSIX_C_SOURCE=200809L hides them. */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1
+#endif
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE 1
+#endif
+#ifndef _XOPEN_SOURCE
+#define _XOPEN_SOURCE 700
+#endif
+
 #include "compiler.h"
 
 #include <errno.h>
 #include <fcntl.h>
+#include <grp.h>
 #include <limits.h>
+#include <linux/capability.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -416,6 +432,16 @@ int compiler_compile(const CompileRequest *req, CompileResult *out_result)
         out_result->infra_error = true;
         return -1;
     }
+    /* Fail-closed compiler drop validation (Gate D2): consistent uid/gid
+     * pair, and a drop is only satisfiable by a root caller. */
+    if ((req->run_uid == 0) != (req->run_gid == 0)) {
+        out_result->infra_error = true;
+        return -1;
+    }
+    if (req->run_uid != 0 && geteuid() != 0) {
+        out_result->infra_error = true;
+        return -1;
+    }
     memcpy(src_buf, req->source_path, strlen(req->source_path) + 1);
     memcpy(out_buf, req->output_path, strlen(req->output_path) + 1);
 
@@ -492,11 +518,17 @@ int compiler_compile(const CompileRequest *req, CompileResult *out_result)
         char arg_o0[] = "-O0";
         char arg_g[] = "-g";
         char arg_ssp[] = "-fstack-protector-strong";
+        /* Align GCC-version behavior (M14-B decision): GCC 15 errors on
+         * implicit declarations by default, GCC 13 only warns — without
+         * this flag the same student code compiles in the sandbox but
+         * fails on the host CLI. Explicit -Werror makes both strict. */
+        char arg_werror_implicit[] = "-Werror=implicit-function-declaration";
         char arg_o[] = "-o";
         char arg_lm[] = "-lm";
         char *const argv[] = {
             arg_gcc, arg_std, arg_wall, arg_wextra, arg_pedantic,
-            arg_o0, arg_g, arg_ssp, src_buf, arg_o, out_buf, arg_lm, NULL
+            arg_o0, arg_g, arg_ssp, arg_werror_implicit,
+            src_buf, arg_o, out_buf, arg_lm, NULL
         };
 
         (void)close(err_pipe[0]);
@@ -530,7 +562,89 @@ int compiler_compile(const CompileRequest *req, CompileResult *out_result)
 
         close_inherited_fds_except(err_pipe[1]);
 
-        (void)execvp("gcc", argv);
+        if (req->run_uid != 0) {
+            /* Gate D2 compiler isolation: GCC processes attacker source, so
+             * it must never run as the privileged worker. Drop to the
+             * dedicated compiler UID with zero capabilities, no_new_privs,
+             * an allowlisted environment, and bounded resources. The
+             * parent validation guaranteed euid==0 before fork; any
+             * failure here reports via err_pipe (parent marks infra). */
+            char home_var[LABCHECK_DIR_MAX + 16];
+            char tmpdir_var[LABCHECK_DIR_MAX + 16];
+            uid_t ru = 0, eu = 0, su = 0;
+            gid_t rg = 0, eg = 0, sg = 0;
+            struct rlimit rl;
+            char *const envp[] = {
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                home_var,
+                tmpdir_var,
+                "LANG=C.UTF-8",
+                "LC_ALL=C.UTF-8",
+                NULL
+            };
+
+            (void)snprintf(home_var, sizeof(home_var), "HOME=%s", diag_base);
+            (void)snprintf(tmpdir_var, sizeof(tmpdir_var), "TMPDIR=%s", diag_base);
+            (void)prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
+            if (setgroups(0, NULL) != 0 ||
+                setresgid(req->run_gid, req->run_gid, req->run_gid) != 0 ||
+                setresuid(req->run_uid, req->run_uid, req->run_uid) != 0) {
+                int e = errno;
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(127);
+            }
+            if (getresuid(&ru, &eu, &su) != 0 || getresgid(&rg, &eg, &sg) != 0 ||
+                ru != req->run_uid || eu != req->run_uid || su != req->run_uid ||
+                rg != req->run_gid || eg != req->run_gid || sg != req->run_gid) {
+                int e = EPERM;
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(127);
+            }
+            (void)prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0);
+            rl.rlim_cur = 32;
+            rl.rlim_max = 32;
+            if (setrlimit(RLIMIT_NPROC, &rl) != 0) {
+                int e = errno;
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(127);
+            }
+            rl.rlim_cur = 256;
+            rl.rlim_max = 256;
+            if (setrlimit(RLIMIT_NOFILE, &rl) != 0) {
+                int e = errno;
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(127);
+            }
+            rl.rlim_cur = (rlim_t)((timeout_ms + 999L) / 1000L + 1L);
+            rl.rlim_max = rl.rlim_cur;
+            if (setrlimit(RLIMIT_CPU, &rl) != 0) {
+                int e = errno;
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(127);
+            }
+            /* Address-space cap aligned with the container memory limit:
+             * without it, a header like /dev/zero balloons cc1 until the
+             * cgroup OOM-kills the whole container (exit 137, verified);
+             * with it GCC fails cleanly as a compile error. Normal
+             * compiles are unaffected (verified at 256 MiB too). */
+            rl.rlim_cur = (rlim_t)512U * 1024U * 1024U;
+            rl.rlim_max = rl.rlim_cur;
+            if (setrlimit(RLIMIT_AS, &rl) != 0) {
+                int e = errno;
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(127);
+            }
+            rl.rlim_cur = (rlim_t)64U * 1024U * 1024U;
+            rl.rlim_max = rl.rlim_cur;
+            if (setrlimit(RLIMIT_FSIZE, &rl) != 0) {
+                int e = errno;
+                (void)write_all_fd(err_pipe[1], &e, sizeof(e));
+                _exit(127);
+            }
+            (void)execvpe("gcc", argv, envp);
+        } else {
+            (void)execvp("gcc", argv);
+        }
         {
             int e = errno;
             (void)write_all_fd(err_pipe[1], &e, sizeof(e));
