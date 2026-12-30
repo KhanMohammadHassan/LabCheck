@@ -8,6 +8,30 @@ LabCheck lets First-Year Engineering students practice all **12 official practic
 
 ---
 
+## 🌐 Live Web Pilot — Real Students, Real Usage
+
+**Try it live: https://labcheck-server.tail49f31e.ts.net** — create a free account (open registration) and practise in your browser: read the problem, write C code with autosave, Run it, and Submit for auto-grading in an isolated sandbox — the same 21 challenges / 112 tests as the CLI below.
+
+![LabCheck Instructor/Admin Console showing real registered users](docs/reports/2026-12-30_admin_dashboard_users.png)
+
+| Proof of work (production snapshot, 2026-12-30) | |
+|---|---|
+| External students registered via the public URL (Dec 13–15, 2026) | **10 students** |
+| Students who saved coding drafts | 7 of 10 (8 drafts) |
+| Graded submissions by real students | 6 |
+| Challenges available in browser | 21 (112 grading tests) |
+| Hosting cost | **$0** (self-hosted VM + free tunnel) |
+| Public pilot live since | 2026-12-13 |
+
+Full accounting (including how test/internal accounts were excluded):
+[`docs/reports/2026-12-30_real_users_proof_of_work.md`](docs/reports/2026-12-30_real_users_proof_of_work.md)
+
+- **Browser-native workspace** — no Linux/terminal setup needed for students; editor, autosave, Run/Submit all in the page
+- **Sandboxed grading** — submissions compile and run in ephemeral gVisor containers via a narrow broker; the host and other students stay isolated
+- **Open registration** since 2026-12-30 — anyone can create an account and start practising (per-user rate limits + admin kill-switch included)
+
+---
+
 ## Key Features
 
 - **All 12 Syllabus Practicals (21 Challenges, 112 Tests):** Covers Experiments `1` through `12` (`EXP01-Q01` to `EXP12-Q01`) in numeric order with `21` sample cases and `112` bundled evaluation tests.
