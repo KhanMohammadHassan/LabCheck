@@ -37,7 +37,9 @@ TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
 
 class RegisterRequest(BaseModel):
-    invite_code: str = Field(min_length=4, max_length=128)
+    # Optional since 2026-12-30: registration is open; a code supplied
+    # by older clients is still validated/consumed (see register endpoint).
+    invite_code: str | None = Field(default=None, max_length=128)
     username: str = Field(min_length=3, max_length=40, pattern=r"^[a-zA-Z0-9_.-]+$")
     email: str | None = Field(default=None, max_length=120)
     display_name: str = Field(min_length=1, max_length=80)
@@ -242,24 +244,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         username = body.username.strip().lower()
         email = body.email.strip().lower() if body.email and body.email.strip() else None
-        code_h = hash_token(body.invite_code.strip())
+        # Open registration (since 2026-12-30): no invite code required.
+        # A code supplied by older clients is still validated/consumed
+        # and assigns its cohort/role; absent/blank code -> plain student.
+        raw_code = (body.invite_code or "").strip()
         now = utc_now_iso()
+        cohort: str | None = None
+        role = "student"
+        inv = None
 
         with immediate_tx(conn):
-            inv = conn.execute(
-                "SELECT * FROM invites WHERE code_hash = ?",
-                (code_h,),
-            ).fetchone()
-            if (
-                inv is None
-                or inv["revoked_at"] is not None
-                or inv["used_count"] >= inv["max_uses"]
-                or (inv["expires_at"] is not None and inv["expires_at"] <= now)
-            ):
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Invalid or expired invitation code.",
-                )
+            if raw_code:
+                inv = conn.execute(
+                    "SELECT * FROM invites WHERE code_hash = ?",
+                    (hash_token(raw_code),),
+                ).fetchone()
+                if (
+                    inv is None
+                    or inv["revoked_at"] is not None
+                    or inv["used_count"] >= inv["max_uses"]
+                    or (inv["expires_at"] is not None and inv["expires_at"] <= now)
+                ):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Invalid or expired invitation code.",
+                    )
+                cohort = inv["cohort"]
+                role = inv["role"]
 
             existing = conn.execute(
                 "SELECT 1 FROM users WHERE username = ? OR (? IS NOT NULL AND email = ?)",
@@ -281,17 +292,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     email,
                     body.display_name.strip(),
                     body.roll_no.strip() if body.roll_no else None,
-                    inv["cohort"],
-                    inv["role"],
+                    cohort,
+                    role,
                     hash_password(body.password),
                     now,
                 ),
             )
             user_id = cur.lastrowid
-            conn.execute(
-                "UPDATE invites SET used_count = used_count + 1 WHERE id = ?",
-                (inv["id"],),
-            )
+            if inv is not None:
+                conn.execute(
+                    "UPDATE invites SET used_count = used_count + 1 WHERE id = ?",
+                    (inv["id"],),
+                )
             raw_token, csrf_token = create_session(
                 conn,
                 user_id,
@@ -304,11 +316,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "user_registered",
                 "user",
                 str(user_id),
-                {"invite_id": inv["id"], "cohort": inv["cohort"]},
+                {
+                    "invite_id": inv["id"] if inv is not None else None,
+                    "cohort": cohort,
+                    "open_registration": inv is None,
+                },
             )
 
         set_session_cookie(response, raw_token, cfg)
-        return {"ok": True, "username": username, "role": inv["role"], "csrf_token": csrf_token}
+        return {"ok": True, "username": username, "role": role, "csrf_token": csrf_token}
 
     @app.post("/api/auth/login")
     def api_login(

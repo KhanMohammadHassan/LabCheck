@@ -1,15 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Activate Account | LabCheck{% endblock %}
+{% block title %}Create Account | LabCheck{% endblock %}
 {% block content %}
 <section class="card auth-wrap">
-    <h1>Activate Student Account</h1>
-    <p class="muted">Enter the invitation code provided by your instructor.</p>
+    <h1>Create Student Account</h1>
+    <p class="muted">Create your account to access LabCheck challenges — no invitation code needed.</p>
     <div id="reg-error" class="alert alert-err" hidden></div>
     <form id="reg-form" class="stack">
-        <label>
-            Invitation Code
-            <input type="text" name="invite_code" required>
-        </label>
         <label>
             Username (letters, numbers, _, ., -)
             <input type="text" name="username" required pattern="[A-Za-z0-9._\-]{3,40}" autocomplete="username">

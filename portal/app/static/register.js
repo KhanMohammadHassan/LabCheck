@@ -7,7 +7,6 @@ document.getElementById("reg-form").addEventListener("submit", async function (e
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-            invite_code: fd.get("invite_code"),
             username: fd.get("username"),
             display_name: fd.get("display_name"),
             email: fd.get("email") || null,

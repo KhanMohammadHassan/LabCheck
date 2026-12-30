@@ -116,6 +116,19 @@ def test_slice1_auth_csrf_isolation_and_eval_flow(tmp_path: Path):
     assert r_reg_b.status_code == 200
     csrf_b = r_reg_b.json()["csrf_token"]
 
+    # 2b. Open registration (since 2026-12-30): no invite_code required.
+    client_c = TestClient(app)
+    r_open = client_c.post(
+        "/api/auth/register",
+        json={
+            "username": "carol03",
+            "display_name": "Carol",
+            "password": "Password1234",
+        },
+    )
+    assert r_open.status_code == 200
+    assert r_open.json()["role"] == "student"
+
     # 3. Student cannot access admin endpoints
     assert client_a.get("/api/admin/overview").status_code == 403
 

@@ -138,3 +138,18 @@ UI reachable only via SSH tunnel (public `/admin*` = 403 by design).
 **Still pending (non-blocking):** owner claims `labcheck.me` (Student Pack,
 already verified) → Cloudflare Access + named tunnel/durable domain route
 per M15-B Step 1/2 sign-offs; off-VM backup copies (owner hygiene).
+
+## Open registration (2026-12-30, owner decision)
+
+Invite-only registration removed at owner's request: **anyone can now create
+an account at `/register` without an invitation code** (plain `student` role,
+no cohort). Implementation: `invite_code` is optional in `RegisterRequest`;
+absent/blank → open registration; a code supplied by older API clients is
+still validated/consumed (cohort/role assignment) for backward compatibility.
+UI invite field removed (register page/nav/login copy updated). Existing
+invites/admin invite endpoints remain but are no longer required. Mitigations
+unchanged: register rate limit (10/min/IP), duplicate username/email 409,
+password ≥10 + Argon2id, per-user execution serialization, admin kill-switch.
+Verified live: portal tests 10/10 (incl. new open-registration assertion),
+redeployed (execution still ON), API register without code → student + Run OK,
+browser form register → dashboard with 0 console errors, existing logins OK.
